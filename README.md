@@ -58,7 +58,7 @@ There is no build step: edit a file and reload the page.
 | Holidays, country or year | `holidays.csv` |
 | Wording and layout of the page | `index.html` |
 | Colours (light and dark side by side), fonts and shared styles | `css/base.css` |
-| The mountains in the header | The `ridges` drawing in `index.html`, coloured in `css/base.css` |
+| The beach in the header | The `beach` drawing in `index.html`, coloured in `css/base.css` |
 | The icon on the browser tab | `icons/favicon.svg` |
 | Top bar styles | `css/controls.css` |
 | Calendar styles | `css/calendar.css` |

@@ -2,7 +2,7 @@
 
 .bar {
   position: sticky; top: 0; z-index: 5;
-  background: var(--panel);
+  background: var(--page);
   border-bottom: 1px solid var(--line);
 }
 .bar .wrap {
@@ -29,7 +29,7 @@
   min-height: 40px; padding: 0 13px; border-radius: 8px; white-space: nowrap; font-size: .925rem;
   transition: background-color .15s, color .15s;
 }
-.tools label:hover > span { background: var(--off); }
+.tools label:hover > span { background: var(--panel); }
 .tools input:checked + span { background: var(--break); color: var(--al-text); font-weight: 600; }
 .tools input:focus-visible + span { outline: 3px solid var(--al-text); outline-offset: 2px; }
 .swatch { width: 14px; height: 14px; border-radius: 4px; flex: none; box-shadow: 0 0 0 1px var(--muted); background-color: var(--panel); }

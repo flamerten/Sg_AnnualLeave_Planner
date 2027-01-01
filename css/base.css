@@ -25,10 +25,14 @@
   --break-strong: light-dark(#83d7ea, #3d587f);
   --block: light-dark(#2f8f6b, #7fd1a9);
   --block-tint: light-dark(rgb(196 232 212 / .75), rgb(38 84 68 / .75));   /* See-through, so leave shows under a block. */
-  /* The header: sky, then ridges from far to near. The nearest ridge is --panel, so it runs into the top bar. */
-  --sky: light-dark(#304b8e, #1f2735);
-  --ridge-far: light-dark(#4688bd, #2f3c52);
-  --ridge-mid: light-dark(#83d7ea, #465a78);
+  /* The beach in the header. Its dry sand is --page, so it runs into the top bar and the page. */
+  --sky: light-dark(#304b8e, #1b212c);
+  --sun: light-dark(#ffc247, #e6e3d6);
+  --sea: light-dark(#4688bd, #2a394e);
+  --shallows: light-dark(#83d7ea, #405a72);
+  --foam: light-dark(#ffffff, #aaccd6);
+  --wet-sand: light-dark(#dccfa9, #2b2925);
+  --parasol: light-dark(#e8694a, #b8604c);
 }
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
@@ -59,10 +63,16 @@ h1 { font-size: 1.9rem; line-height: 1.15; text-wrap: balance; }
 header p { flex: 1 1 260px; font-size: .9rem; color: #dfe8f3; text-wrap: pretty; }
 /* The drawing is 2400 wide. Narrower screens see its middle, and wider ones scale it up.
    It tucks 1px under the top bar, so no gap shows between them. */
-.ridges { display: block; width: 100%; height: max(84px, 3.5vw); margin-bottom: -1px; }
-.ridges .far { fill: var(--ridge-far); }
-.ridges .mid { fill: var(--ridge-mid); }
-.ridges .near { fill: var(--panel); }
+.beach { display: block; width: 100%; height: max(100px, 4.17vw); margin-bottom: -1px; }
+.beach .sun { fill: var(--sun); }
+.beach .sea { fill: var(--sea); }
+.beach .shallows { fill: var(--shallows); }
+.beach .foam, .beach .stripe { fill: var(--foam); }
+.beach .wet-sand { fill: var(--wet-sand); }
+.beach .dry-sand { fill: var(--page); }
+.beach .canopy, .beach .towel { fill: var(--parasol); }
+.beach :is(.crests, .pole, .lines) { fill: none; stroke: var(--foam); stroke-width: 2; stroke-linecap: round; }
+.beach .pole { stroke: light-dark(#8a6a45, #a08d73); stroke-width: 3; }
 
 /* Page layout */
 main { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 20px; padding-block: 20px 48px; align-items: start; }
