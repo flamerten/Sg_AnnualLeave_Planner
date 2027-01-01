@@ -1,8 +1,7 @@
 // Builds the twelve months and shows the plan on them.
 'use strict';
 
-const cells = new Map();       // date -> its day in the calendar
-const blockRows = new Map();   // date -> the strip for blocks under its week
+const cells = new Map();   // date -> its day in the calendar
 
 // The holiday's icon, or nothing if it has none or the file is missing.
 function holidayIcon(iso) {
@@ -27,8 +26,7 @@ function buildCalendar() {
     ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].forEach(d => grid.append(el('div', 'dow', d)));
     const holidays = el('ul', 'holidays');
 
-    let strip;
-    let row = 0;
+    let row = 1;   // The weekday names
     const prefix = `${YEAR}-${String(m + 1).padStart(2, '0')}-`;
     for (let iso = prefix + '01'; iso.startsWith(prefix); iso = addDays(iso, 1)) {
       const number = Number(iso.slice(8));
@@ -36,14 +34,8 @@ function buildCalendar() {
       if (isWorkday(iso)) { cell.type = 'button'; cell.tabIndex = -1; }
       cell.dataset.date = iso;
       cell.append(el('span', 'num', number), el('span', 'tag'));
-      if (number === 1 || column(iso) === 1) {
-        row += 2;
-        strip = el('div', 'blocks');
-        strip.style.gridRow = row + 1;
-        grid.append(strip);
-      }
+      if (number === 1 || column(iso) === 1) row += 1;
       cell.style.gridArea = `${row} / ${column(iso)}`;
-      blockRows.set(iso, strip);
       if (iso === today) { cell.classList.add('today'); cell.setAttribute('aria-current', 'date'); }
       if (isWeekend(iso)) cell.classList.add('weekend');
       if (HOLIDAYS[iso]) {
@@ -55,7 +47,7 @@ function buildCalendar() {
         holidays.append(item);
       }
       cells.set(iso, cell);
-      strip.before(cell);
+      grid.append(cell);
     }
     month.append(grid);
     if (holidays.children.length) month.append(holidays);

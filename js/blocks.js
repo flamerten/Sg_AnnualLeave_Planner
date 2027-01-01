@@ -1,28 +1,46 @@
 // The user's own blocks: bars in the calendar, the list, and the dialog.
 'use strict';
 
-// Draws each block as a bar, split where a week or month ends.
+// Draws each block as a bar across its days, split where a week or month ends.
 function drawBlocks() {
-  new Set(blockRows.values()).forEach(strip => strip.replaceChildren());
+  document.querySelectorAll('.block').forEach(bar => bar.remove());
+  cells.forEach(cell => cell.classList.remove('blocked'));
   state.blocks.sort((a, b) => a.from.localeCompare(b.from) || b.to.localeCompare(a.to));
+  const taken = new Map();   // date -> the lanes its bars are in
   for (const block of state.blocks) {
     let from = block.from;
     while (from <= block.to) {
+      const days = [from];
       let to = from;
-      while (to < block.to && column(to) < 7 && blockRows.get(addDays(to, 1)) === blockRows.get(from)) to = addDays(to, 1);
+      while (to < block.to && column(to) < 7 && addDays(to, 1).slice(0, 7) === from.slice(0, 7)) {
+        to = addDays(to, 1);
+        days.push(to);
+      }
+      let lane = 0;
+      while (days.some(day => taken.get(day)?.includes(lane))) lane += 1;
+      days.forEach(day => taken.set(day, [...taken.get(day) || [], lane]));
+
       const bar = el('button', 'block');
       bar.type = 'button';
       bar.title = block.text;
       bar.setAttribute('aria-label', `Block: ${block.text}, ${rangeLabel(block.from, block.to)}`);
       bar.append(el('span', '', block.text));
+      bar.style.gridRow = cells.get(from).style.gridRowStart;
       bar.style.gridColumn = `${column(from)} / ${column(to) + 1}`;
+      bar.style.setProperty('--lane', lane);
       bar.classList.toggle('first', from === block.from);
       bar.classList.toggle('last', to === block.to);
       bar.dataset.block = state.blocks.indexOf(block);
       bar.addEventListener('click', () => editBlock(block));
-      blockRows.get(from).append(bar);
+      cells.get(to).after(bar);
       from = addDays(to, 1);
     }
+  }
+  for (const [day, lanes] of taken) {
+    const cell = cells.get(day);
+    cell.classList.add('blocked');
+    cell.style.setProperty('--first', Math.min(...lanes));
+    cell.style.setProperty('--last', Math.max(...lanes));
   }
 }
 
