@@ -1,4 +1,4 @@
-// The balances in the top bar, and the batches and OIL in the side panel.
+// The balances in the top bar, and the AL and OIL lists in the side panel.
 'use strict';
 
 function setStat(id, value, caption, over) {
@@ -31,21 +31,21 @@ function alDate(iso) {
   return label(iso) + (type === 'AM' || type === 'PM' ? ' ' + type : '');
 }
 
-function renderBatches(batches) {
-  const used = countAL(state.plan);
-  const box = $('batches');
-  if (!batches.length) {
-    box.replaceChildren(el('p', 'empty', 'No AL marked yet. Choose a working day to start your first batch.'));
+// Lists each stretch of AL to apply for, with the days off it gives.
+function renderAL(breaks) {
+  const box = $('al-list');
+  if (!breaks.length) {
+    box.replaceChildren(el('p', 'empty', 'No AL marked yet. Choose a working day to start.'));
     return;
   }
   const table = el('table');
   const head = table.createTHead().insertRow();
-  ['Start', 'End', 'AL days'].forEach(text => {
+  ['Start', 'End', 'AL', 'Days off'].forEach(text => {
     const th = el('th', '', text);
     th.scope = 'col';
     head.append(th);
   });
-  for (const b of batches) {
+  for (const b of breaks) {
     const body = table.createTBody();
     const row = body.insertRow();
     const jump = el('button', 'jump', alDate(b.alStart));
@@ -61,19 +61,19 @@ function renderBatches(batches) {
     });
     body.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') spotlight(b); });
     body.addEventListener('pointerleave', () => spotlight());
-    row.append(start, el('td', '', alDate(b.alEnd)), el('td', 'n', b.al));
+    row.append(start, el('td', '', alDate(b.alEnd)), el('td', 'n', b.al), el('td', 'n', b.days));
     const from = label(b.start) + (b.startHalf === 'PM' ? ' PM' : '');
     const to = label(b.end) + (b.endHalf === 'AM' ? ' AM' : '');
     const span = from === to || (b.start === b.end) ? alDate(b.start) : `${from} to ${to}`;
-    const detail = el('td', 'break',
-      `Full break: ${span}, ${plural(b.days, 'day')} off${b.oil ? `, including ${b.oil} OIL` : ''}`);
-    detail.colSpan = 3;
+    const detail = el('td', 'break', `Full break: ${span}${b.oil ? `, including ${b.oil} OIL` : ''}`);
+    detail.colSpan = 4;
     body.insertRow().append(detail);
   }
   const total = table.createTFoot().insertRow();
-  const name = el('td', '', `Total, ${batches.length} ${batches.length === 1 ? 'batch' : 'batches'}`);
+  const name = el('td', '', 'Total');
   name.colSpan = 2;
-  total.append(name, el('td', 'n', state.entitlement === null ? used : `${used} of ${state.entitlement}`));
+  total.append(name, el('td', 'n', countAL(state.plan)),
+    el('td', 'n', breaks.reduce((sum, b) => sum + b.days, 0)));
   box.replaceChildren(table);
 }
 

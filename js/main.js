@@ -6,7 +6,7 @@ function render() {
   const breaks = findBreaks(state.plan);
   renderDays(breaks);
   renderStats();
-  renderBatches(breaks.filter(b => b.al));
+  renderAL(breaks.filter(b => b.al));
   renderOIL();
   renderBlockList();
   showPreview();

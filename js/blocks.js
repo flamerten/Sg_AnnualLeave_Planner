@@ -27,7 +27,6 @@ function drawBlocks() {
 }
 
 function renderBlockList() {
-  $('no-blocks').hidden = state.blocks.length > 0;
   $('block-list').replaceChildren(...state.blocks.map(block => {
     let working = 0;
     let onLeave = 0;

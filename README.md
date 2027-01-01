@@ -32,7 +32,7 @@ The icons were drawn for this project. They are not the ones on mom.gov.sg, whos
 - A Monday to Friday work week is assumed.
 - Singapore 2027 has 3 OIL days, one for each holiday on a Saturday: 6 Feb, 1 May and 25 Dec. Chinese New Year on Sunday 7 Feb is replaced by the public holiday on Monday 8 Feb, so it earns no OIL.
 - AL can be a full day, a morning or an afternoon (0.5 each). OIL is taken as full days.
-- Weekends, public holidays and OIL between AL days keep them in one batch. A worked half day splits them.
+- Weekends, public holidays and OIL between AL days keep them together as one entry under "AL to apply". A worked half day splits them.
 - Going over your AL is allowed and shown as a warning.
 - Blocks are your own notes on any range of dates, such as an office shutdown. They never use AL or OIL.
 - Shaded days are not working days: weekends and public holidays.
@@ -65,7 +65,7 @@ There is no build step: edit a file and reload the page.
 | AL and OIL counting, how breaks are found, saving | `js/plan.js` |
 | How months and days are drawn | `js/calendar.js` |
 | The preview when pointing at a day | `js/preview.js` |
-| Balances, AL batches and the OIL list | `js/summary.js` |
+| Balances, and the AL and OIL lists | `js/summary.js` |
 | Blocks | `js/blocks.js` |
 | Clicking, dragging and the keyboard | `js/input.js` |
 | Startup, and what gets redrawn after a change | `js/main.js` |

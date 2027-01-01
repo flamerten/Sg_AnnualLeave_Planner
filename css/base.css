@@ -86,7 +86,6 @@ main { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 44px; pa
 #message:empty { display: none; }
 footer { color: var(--muted); font-size: .875rem; padding-bottom: 72px; }
 footer p { max-width: 80ch; }
-footer p + p { margin-top: 6px; }
 
 /* Smaller screens */
 @media (max-width: 1020px) {
