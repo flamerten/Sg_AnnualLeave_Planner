@@ -4,13 +4,13 @@
 const cells = new Map();       // date -> its day in the calendar
 const blockRows = new Map();   // date -> the strip for blocks under its week
 
-// The holiday's icon, or "PH" if it has none or the file is missing.
-function holidayMark(iso) {
-  if (!ICONS[iso]) return 'PH';
+// The holiday's icon, or nothing if it has none or the file is missing.
+function holidayIcon(iso) {
+  if (!ICONS[iso]) return '';
   const img = el('img');
   img.alt = '';
   img.draggable = false;
-  img.onerror = () => img.replaceWith('PH');
+  img.onerror = () => img.remove();
   img.src = 'icons/' + ICONS[iso];
   return img;
 }
@@ -49,9 +49,8 @@ function buildCalendar() {
       if (HOLIDAYS[iso]) {
         cell.classList.add('holiday');
         cell.title = HOLIDAYS[iso];
-        cell.lastElementChild.append(holidayMark(iso));
         const item = el('li');
-        item.append(el('b', '', number), el('span', '', HOLIDAYS[iso]));
+        item.append(el('b', '', number), holidayIcon(iso), el('span', '', HOLIDAYS[iso]));
         if (OIL_HOLIDAYS.includes(iso)) item.append(el('em', '', '+1 OIL'));
         holidays.append(item);
       }

@@ -20,7 +20,7 @@ date,name,oil,icon
 - **Source**, **Source last updated** and **Retrieved** appear at the bottom of the page. Update them whenever you change the dates.
 - **date** must look like `2027-01-31`, and all dates must be in one year. Excel may change the date format when it saves, so a text editor is safer.
 - **oil** is `yes` if the holiday earns a day off in lieu, otherwise `no`.
-- **icon** is optional. It names an SVG, PNG or WebP file in the `icons` folder. Without one, the day shows "PH".
+- **icon** is optional. It names an SVG, PNG or WebP file in the `icons` folder. It appears beside the holiday's name under the month.
 - Put quotes around a name that contains a comma.
 
 If something in the file is wrong, the page shows the line number and the problem.
