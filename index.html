@@ -6,190 +6,227 @@
 <title>Annual Leave Planner</title>
 <meta name="description" content="Plan your annual leave around public holidays, with half days and off-in-lieu.">
 <style>
-  /* Colours follow the Singapore tear-off calendar: red holidays, blue and green days. */
   :root {
     color-scheme: light dark;
-    --page: #eef1f5;
-    --sheet: #ffffff;
-    --ink: #17202e;
-    --muted: #566176;
-    --line: #d3d9e3;
-    --al: #1f4fbf;
+    --page: #fbfcfe;
+    --panel: #f0f4fb;
+    --ink: #16203a;
+    --muted: #5b6680;
+    --line: #d8dfec;
+    --al: #2b55e0;
     --on-al: #ffffff;
-    --al-text: #1f4fbf;
-    --oil: #146c43;
+    --al-text: #2b55e0;
+    --oil: #0f7a55;
     --on-oil: #ffffff;
-    --ph: #c2202c;
-    --ph-tint: #fbe6e7;
-    --break: #dde6fa;
-    --hover: #e9edf4;
+    --ph: #cc2936;
+    --break: #dfe8ff;
+    --break-strong: #b9ccff;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --page: #10151e;
-      --sheet: #19202c;
-      --ink: #e7ebf2;
-      --muted: #a0abbe;
-      --line: #313b4c;
-      --al: #7ea2ff;
-      --on-al: #0c1630;
-      --al-text: #9db8ff;
-      --oil: #62c794;
-      --on-oil: #06200f;
-      --ph: #ff8c91;
-      --ph-tint: #40222a;
-      --break: #243356;
-      --hover: #283244;
+      --page: #0f1524;
+      --panel: #182035;
+      --ink: #e9edf7;
+      --muted: #a1acc4;
+      --line: #2d3852;
+      --al: #86a5ff;
+      --on-al: #0b1430;
+      --al-text: #a3baff;
+      --oil: #5fcfa0;
+      --on-oil: #04211a;
+      --ph: #ff8a92;
+      --break: #233363;
+      --break-strong: #36509a;
     }
   }
 
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   body {
     margin: 0;
     background: var(--page);
     color: var(--ink);
-    font: 16px/1.5 "Segoe UI", system-ui, -apple-system, "Helvetica Neue", sans-serif;
+    font: 16px/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", sans-serif;
     font-variant-numeric: tabular-nums;
   }
   h1, h2, h3, p { margin: 0; }
   a { color: var(--al-text); }
   button, input { font: inherit; color: inherit; }
   :focus-visible { outline: 3px solid var(--al-text); outline-offset: 2px; }
-  .wrap { max-width: 1400px; margin: 0 auto; padding: 0 24px; }
+  .wrap { max-width: 1480px; margin: 0 auto; padding: 0 32px; }
   .sr-only {
     position: absolute; width: 1px; height: 1px; overflow: hidden;
     clip-path: inset(50%); white-space: nowrap;
   }
 
-  header { padding: 32px 0 20px; }
-  h1 { font-size: clamp(1.6rem, 3.4vw, 2.3rem); line-height: 1.15; letter-spacing: -.02em; text-wrap: balance; }
-  header p { margin-top: 8px; color: var(--muted); max-width: 64ch; }
+  header { padding: 36px 0 22px; }
+  h1 { font-size: clamp(1.75rem, 3.6vw, 2.6rem); font-weight: 700; line-height: 1.1; letter-spacing: -.025em; text-wrap: balance; }
+  header p { margin-top: 10px; color: var(--muted); max-width: 68ch; text-wrap: pretty; }
 
   /* Controls */
   .bar {
     position: sticky; top: 0; z-index: 5;
-    background: var(--sheet);
+    background: var(--page);
     border-block: 1px solid var(--line);
   }
   .bar .wrap {
     display: flex; flex-wrap: wrap; align-items: center;
-    gap: 12px 32px; padding-block: 12px;
+    gap: 12px 36px; padding-block: 12px;
   }
-  .numbers { display: flex; align-items: center; gap: 24px; }
-  .entitlement { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+  .numbers { display: flex; align-items: center; gap: 28px; }
+  .entitlement { display: flex; align-items: center; gap: 12px; font-weight: 600; }
   .entitlement input {
-    width: 84px; height: 44px; padding: 0 10px;
-    border: 1px solid var(--muted); border-radius: 6px;
-    background: var(--page); font-size: 1.15rem; font-weight: 600;
+    width: 84px; height: 46px; padding: 0 12px;
+    border: 1px solid var(--muted); border-radius: 10px;
+    background: var(--page); font-size: 1.25rem; font-weight: 700;
   }
-  .stat { line-height: 1.2; white-space: nowrap; }
-  .stat b { display: block; font-size: 1.3rem; }
+  .stat { line-height: 1.15; white-space: nowrap; min-width: 5.2em; }
+  .stat b { display: block; font-size: 1.5rem; letter-spacing: -.01em; }
   .stat span { font-size: .85rem; color: var(--muted); }
   .stat.over b, .stat.over span { color: var(--ph); }
 
-  .tools { display: flex; gap: 6px; border: 0; margin: 0; padding: 0; min-width: 0; }
+  .tools {
+    display: flex; gap: 2px; min-width: 0; margin: 0; padding: 4px;
+    border: 0; border-radius: 14px; background: var(--panel);
+  }
   .tools label { position: relative; cursor: pointer; }
   .tools input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
   .tools label > span {
-    display: flex; align-items: center; justify-content: center; gap: 8px;
-    min-height: 44px; padding: 0 14px;
-    border: 1px solid var(--line); border-radius: 6px; white-space: nowrap;
+    display: flex; align-items: center; justify-content: center; gap: 9px;
+    min-height: 44px; padding: 0 16px; border-radius: 10px; white-space: nowrap;
+    transition: background-color .15s, color .15s;
   }
-  .tools label:hover > span { background: var(--hover); }
-  .tools input:checked + span { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); font-weight: 600; }
+  .tools label:hover > span { background: var(--break); }
+  .tools input:checked + span { background: var(--ink); color: var(--page); font-weight: 600; }
   .tools input:focus-visible + span { outline: 3px solid var(--al-text); outline-offset: 2px; }
-  .swatch { width: 16px; height: 18px; border: 1px solid var(--muted); border-radius: 3px; flex: none; }
+  .swatch { width: 16px; height: 18px; border-radius: 4px; flex: none; box-shadow: 0 0 0 1.5px var(--page), 0 0 0 2.5px var(--muted); background-color: var(--page); }
   .swatch.AL { background: var(--al); }
-  .swatch.AM { background: linear-gradient(var(--al) 50%, transparent 50%); }
-  .swatch.PM { background: linear-gradient(transparent 50%, var(--al) 50%); }
+  .swatch.AM { background-image: linear-gradient(var(--al) 50%, transparent 50%); }
+  .swatch.PM { background-image: linear-gradient(transparent 50%, var(--al) 50%); }
   .swatch.OIL { background: var(--oil); }
 
-  #setup { background: var(--sheet); border-radius: 8px; padding: 18px; margin-bottom: 24px; }
+  #setup { background: var(--panel); border-radius: 14px; padding: 20px; margin-bottom: 24px; }
   #setup p { max-width: 70ch; margin-bottom: 14px; white-space: pre-line; }
   #setup label { font-weight: 600; }
   #setup input { display: block; margin-top: 6px; max-width: 100%; font-weight: 400; }
 
   /* Calendar */
-  main { display: grid; grid-template-columns: minmax(0, 1fr) 370px; gap: 24px; padding-block: 24px 48px; align-items: start; }
-  .months { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 16px; }
-  .month { background: var(--sheet); border-radius: 8px; padding: 14px; }
-  .month h2 { font-size: 1.1rem; margin-bottom: 8px; }
-  .week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); row-gap: 4px; }
-  .dow { font-size: .75rem; color: var(--muted); text-align: center; padding-bottom: 2px; }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 44px; padding-block: 30px 56px; align-items: start; }
+  .months { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 40px 36px; }
+  .month h2 { font-size: 1.35rem; font-weight: 700; letter-spacing: -.015em; margin: 0 0 8px 6px; }
+  .week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); row-gap: 2px; }
+  .dow { font-size: .78rem; color: var(--muted); text-align: center; padding-bottom: 4px; }
+
+  /* Each day has two layers behind its text: ::before is the band that joins up a
+     whole break, and ::after is the solid tile for the leave itself. */
   .day {
+    position: relative; isolation: isolate;
     display: grid; grid-template-rows: 1fr 1fr;
-    height: 46px; margin: 0 1px; padding: 0;
-    border: 0; border-radius: 5px; overflow: hidden;
-    background: transparent; text-align: center;
+    height: 58px; margin: 0; padding: 5px 0;
+    border: 0; background: none; text-align: center;
     user-select: none; -webkit-user-select: none;
   }
   button.day { cursor: pointer; touch-action: manipulation; }
-  button.day:hover { background: var(--hover); }
-  .day > span { display: grid; place-items: center; line-height: 1; }
-  .day .num { font-size: .95rem; }
-  .day .tag { font-size: .7rem; font-weight: 700; }
+  .day::before, .day::after { content: ""; position: absolute; }
+  .day::before { inset: 2px 0; z-index: -2; transition: background-color .15s; }
+  .day::after { inset: 5px 3px; z-index: -1; border-radius: 10px; transition: transform .12s ease-out; }
+  .day > span { display: grid; place-items: center; line-height: 1; pointer-events: none; }
+  .day .num { font-size: 1rem; }
+  .day .tag { font-size: .72rem; font-weight: 700; }
+  .day img { display: block; width: 28px; height: 28px; margin-top: -4px; }
   .day.weekend { color: var(--muted); }
-  .day.in-break { background: var(--break); margin: 0; border-radius: 0; }
-  .day.holiday { background: var(--ph-tint); color: var(--ph); font-weight: 700; }
-  .day.AL, .day.AL:hover { background: var(--al); color: var(--on-al); }
-  .day.OIL, .day.OIL:hover { background: var(--oil); color: var(--on-oil); }
-  .day.AM .num, .day.PM .tag { background: var(--al); color: var(--on-al); }
+  .day.holiday { color: var(--ph); }
+  .day.holiday .num { font-weight: 700; font-size: .9rem; }
+
+  .day.preview::before { background: color-mix(in srgb, var(--break) 60%, transparent); }
+  .day.in-break::before { background: var(--break); }
+  .day.spot::before { background: var(--break-strong); }
+  .day.run-start::before { left: 1px; border-top-left-radius: 13px; border-bottom-left-radius: 13px; }
+  .day.run-end::before { right: 1px; border-top-right-radius: 13px; border-bottom-right-radius: 13px; }
+
+  .day.AL::after, .day.AM::after, .day.PM::after { background: var(--al); animation: pop .18s ease-out; }
+  .day.OIL::after { background: var(--oil); animation: pop .18s ease-out; }
+  .day.AM::after, .day.ghost-AM::after { bottom: 50%; border-radius: 10px 10px 3px 3px; }
+  .day.PM::after, .day.ghost-PM::after { top: 50%; border-radius: 3px 3px 10px 10px; }
+  .day.AL, .day.AM .num, .day.PM .tag { color: var(--on-al); }
   .day.AM .tag { color: var(--al-text); }
-  .day.today .num { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
-  .day:focus-visible { outline-offset: 0; position: relative; z-index: 1; }
-  .holidays { list-style: none; margin: 10px 0 0; padding: 8px 0 0; border-top: 1px solid var(--line); font-size: .85rem; }
-  .holidays b { display: inline-block; min-width: 1.6em; color: var(--ph); }
-  .holidays em { font-style: normal; color: var(--oil); font-weight: 600; }
+  .day.OIL { color: var(--on-oil); }
+  .day.today .num { place-self: center; padding: 4px 9px; border-radius: 99px; background: var(--ink); color: var(--page); font-weight: 700; }
+  .day[class*="ghost-"]::after { background: var(--al); opacity: .24; }
+  .day.ghost-OIL::after { background: var(--oil); }
+  button.day:active::after { transform: scale(.92); }
+  .day:focus-visible { outline-offset: -2px; border-radius: 12px; z-index: 1; }
+  @keyframes pop { from { transform: scale(.72); opacity: .3; } }
+
+  .holidays { list-style: none; margin: 8px 6px 0; padding: 0; font-size: .875rem; }
+  .holidays li { display: flex; gap: 8px; padding: 1px 0; }
+  .holidays b { min-width: 1.3em; color: var(--ph); }
+  .holidays em { font-style: normal; color: var(--oil); font-weight: 600; white-space: nowrap; }
+
+  #tip {
+    position: fixed; z-index: 6; left: 0; top: 0; pointer-events: none;
+    background: var(--ink); color: var(--page);
+    padding: 5px 11px; border-radius: 8px; font-size: .875rem; font-weight: 600; white-space: nowrap;
+  }
 
   /* Summary */
   aside {
-    position: sticky; top: 92px;
-    max-height: calc(100vh - 108px); overflow-y: auto;
-    background: var(--sheet); border-radius: 8px; padding: 18px;
+    position: sticky; top: 96px;
+    max-height: calc(100vh - 116px); overflow-y: auto;
+    background: var(--panel); border-radius: 18px; padding: 22px;
   }
-  aside h2 { font-size: 1.1rem; }
-  aside section + section { margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--line); }
+  aside h2 { font-size: 1.2rem; letter-spacing: -.01em; }
+  aside section + section { margin-top: 28px; }
   table { width: 100%; border-collapse: collapse; margin-top: 8px; }
-  th { text-align: left; font-size: .85rem; font-weight: 600; color: var(--muted); padding: 4px 0; }
+  th { text-align: left; font-size: .85rem; font-weight: 400; color: var(--muted); padding: 4px 0; }
   td { padding: 10px 8px 0 0; vertical-align: top; font-weight: 600; }
   th:last-child, td.n { text-align: right; padding-right: 0; }
-  tbody tr:first-child { border-top: 1px solid var(--line); }
+  tbody { border-top: 1px solid var(--line); cursor: pointer; }
+  tbody:hover .jump { text-decoration: underline; text-underline-offset: 3px; }
+  .jump { padding: 0; border: 0; background: none; font-weight: 600; color: var(--al-text); cursor: pointer; }
   td.break { padding: 0 0 10px; font-weight: 400; font-size: .875rem; color: var(--muted); }
-  tfoot td { border-top: 2px solid var(--ink); padding-top: 8px; }
+  tfoot td { border-top: 2px solid var(--ink); padding-top: 10px; }
   .empty { margin-top: 8px; color: var(--muted); }
   .plain { margin: 8px 0 0; padding: 0; list-style: none; font-size: .925rem; }
   .plain li { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; }
   .plain li span:last-child { color: var(--muted); text-align: right; }
   #reset {
-    margin-top: 24px; width: 100%; min-height: 44px; cursor: pointer;
-    background: transparent; border: 1px solid var(--muted); border-radius: 6px;
+    margin-top: 26px; width: 100%; min-height: 44px; cursor: pointer;
+    background: transparent; border: 1px solid var(--muted); border-radius: 10px;
   }
-  #reset:hover { background: var(--hover); }
+  #reset:hover { background: var(--break); }
 
   #message {
     position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 10;
     width: max-content; max-width: calc(100vw - 32px);
-    background: var(--ink); color: var(--page); padding: 10px 16px; border-radius: 6px;
+    background: var(--ink); color: var(--page); padding: 11px 18px; border-radius: 10px;
   }
   #message:empty { display: none; }
   footer { color: var(--muted); font-size: .875rem; padding-bottom: 72px; }
   footer p { max-width: 80ch; }
   footer p + p { margin-top: 6px; }
 
-  @media (max-width: 960px) {
+  @media (max-width: 1020px) {
     main { grid-template-columns: minmax(0, 1fr); }
     aside { position: static; max-height: none; }
   }
   @media (max-width: 620px) {
     .wrap { padding-inline: 16px; }
-    header { padding-top: 24px; }
+    header { padding: 24px 0 18px; }
     .bar .wrap { gap: 8px; padding-block: 8px; }
-    .numbers { width: 100%; justify-content: space-between; gap: 12px; }
-    .entitlement input { width: 72px; }
-    .tools { width: 100%; gap: 4px; }
+    .numbers { width: 100%; justify-content: space-between; gap: 10px; }
+    .entitlement { gap: 8px; }
+    .entitlement input { width: 68px; }
+    .stat { min-width: 0; }
+    .stat b { font-size: 1.3rem; }
+    .tools { width: 100%; gap: 0; padding: 3px; }
     .tools label { flex: 1 1 auto; }
-    .tools label > span { padding: 0 4px; font-size: .85rem; }
+    .tools label > span { padding: 0 6px; font-size: .85rem; }
     .tools .swatch { display: none; }
+    .months { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
   }
 </style>
 </head>
@@ -197,7 +234,7 @@
 <div class="wrap">
   <header>
     <h1 id="title">Annual Leave Planner</h1>
-    <p>Enter your leave, choose a leave type, then click working days to mark them. With a mouse you can drag across several days. Click a marked day again to clear it.</p>
+    <p>Enter your leave, pick a leave type, then choose your days. With a mouse, point at a day to preview the break it gives you, and drag to mark several. Choose a marked day again to clear it.</p>
   </header>
   <section id="setup" hidden>
     <p id="setup-text" role="alert"></p>
@@ -247,6 +284,7 @@
   </footer>
 </div>
 </div>
+<div id="tip" hidden></div>
 <div id="message" role="status"></div>
 
 <script>
@@ -257,6 +295,7 @@
 const HOLIDAY_FILE = 'holidays.csv';
 let HOLIDAYS = {};       // { '2027-01-01': "New Year's Day", ... }
 let OIL_HOLIDAYS = [];   // Dates of the holidays that earn an OIL day
+let ICONS = {};          // { '2027-01-01': 'new-year.svg', ... }, files in icons/
 let COUNTRY, YEAR, FIRST, LAST, TIMELINE_END, STORE;
 const TYPES = ['AL', 'AM', 'PM', 'OIL'];
 const COST = { AL: 1, AM: 0.5, PM: 0.5, OIL: 0 };
@@ -282,10 +321,12 @@ const label = iso => {
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 /* ---------- Holiday file ---------- */
-// Format: "# Label: value" lines, then a "date,name,oil" header, then one holiday per line.
+// Format: "# Label: value" lines, then a "date,name,oil,icon" header, then one
+// holiday per line. The icon column is optional.
 function parseHolidays(text) {
   const info = {};
   const names = {};
+  const icons = {};
   const oil = [];
   const problems = [];
   let sawHeader = false;
@@ -299,11 +340,11 @@ function parseHolidays(text) {
 
     const fields = [...line.matchAll(/(?:^|,)(?:"((?:[^"]|"")*)"|([^,]*))/g)]
       .map(m => (m[1] !== undefined ? m[1].replace(/""/g, '"') : m[2]).trim());
-    const [date, name, earnsOIL = ''] = fields;
+    const [date, name, earnsOIL = '', icon = ''] = fields;
     if (!sawHeader) {
       sawHeader = true;
-      if (fields.slice(0, 3).join().toLowerCase() === 'date,name,oil') return;
-      problems.push(`Line ${i + 1}: the column names should be date,name,oil.`);
+      if (/^date,name,oil(,icon)?,*$/i.test(fields.join())) return;
+      problems.push(`Line ${i + 1}: the column names should be date,name,oil,icon.`);
       return;
     }
     const bad = why => problems.push(`Line ${i + 1}: ${why}`);
@@ -312,8 +353,10 @@ function parseHolidays(text) {
     else if (!name) bad('the holiday has no name.');
     else if (names[date]) bad(`${date} is listed twice.`);
     else if (!/^(yes|no|)$/i.test(earnsOIL)) bad(`oil should be yes or no, not "${earnsOIL}".`);
+    else if (icon && !/^[\w-]+\.(svg|png|webp)$/i.test(icon)) bad(`icon should be a file name in the icons folder, like lotus.svg, not "${icon}".`);
     else {
       names[date] = name;
+      if (icon) icons[date] = icon;
       if (/^yes$/i.test(earnsOIL)) oil.push(date);
     }
   });
@@ -323,11 +366,12 @@ function parseHolidays(text) {
   if (years.size > 1) problems.push(`All dates must be in one year, but the file has ${[...years].sort().join(' and ')}.`);
   if (!years.size && !problems.length) problems.push('The file lists no holidays.');
   if (problems.length) throw new Error(problems.join('\n'));
-  return { info, names, oil: oil.sort(), year: Number([...years][0]) };
+  return { info, names, icons, oil: oil.sort(), year: Number([...years][0]) };
 }
 
-function useHolidays({ info, names, oil, year }) {
+function useHolidays({ info, names, icons, oil, year }) {
   HOLIDAYS = names;
+  ICONS = icons;
   OIL_HOLIDAYS = oil;
   COUNTRY = info.country;
   YEAR = year;
@@ -419,6 +463,17 @@ function el(tag, className, text) {
   return node;
 }
 
+// The holiday's icon, or "PH" if it has none or the file is missing.
+function holidayMark(iso) {
+  if (!ICONS[iso]) return 'PH';
+  const img = el('img');
+  img.alt = '';
+  img.draggable = false;
+  img.onerror = () => img.replaceWith('PH');
+  img.src = 'icons/' + ICONS[iso];
+  return img;
+}
+
 function buildCalendar() {
   const now = new Date();
   const today = [now.getFullYear(), now.getMonth() + 1, now.getDate()]
@@ -444,9 +499,10 @@ function buildCalendar() {
       if (HOLIDAYS[iso]) {
         cell.classList.add('holiday');
         cell.title = HOLIDAYS[iso];
+        cell.lastElementChild.append(holidayMark(iso));
         const item = el('li');
-        item.append(el('b', '', number), ' ' + HOLIDAYS[iso]);
-        if (OIL_HOLIDAYS.includes(iso)) item.append(' ', el('em', '', '+1 OIL'));
+        item.append(el('b', '', number), el('span', '', HOLIDAYS[iso]));
+        if (OIL_HOLIDAYS.includes(iso)) item.append(el('em', '', '+1 OIL'));
         holidays.append(item);
       }
       cells.set(iso, cell);
@@ -477,14 +533,17 @@ function alDate(iso) {
 
 function render() {
   const breaks = findBreaks(state.plan);
-  const inBreak = iso => breaks.some(b => iso >= b.start && iso <= b.end);
+  const breakAt = iso => breaks.find(b => iso >= b.start && iso <= b.end);
 
   for (const [iso, cell] of cells) {
     const type = state.plan[iso];
+    const run = breakAt(iso);
     TYPES.forEach(t => cell.classList.toggle(t, t === type));
-    cell.classList.toggle('in-break', !isWorkday(iso) && inBreak(iso));
-    cell.lastElementChild.textContent = type || '';
+    cell.classList.toggle('in-break', !!run);
+    cell.classList.toggle('run-start', !!run && iso === run.start);
+    cell.classList.toggle('run-end', !!run && iso === run.end);
     if (isWorkday(iso)) {
+      cell.lastElementChild.textContent = type || '';
       cell.setAttribute('aria-label', label(iso) + (type ? ', ' + TYPE_NAMES[type] : ''));
     }
   }
@@ -506,12 +565,13 @@ function render() {
 
   renderBatches(breaks.filter(b => b.al), used);
   renderOIL();
+  showPreview();
 }
 
 function renderBatches(batches, used) {
   const box = $('batches');
   if (!batches.length) {
-    box.replaceChildren(el('p', 'empty', 'No AL marked yet. Click a working day to start your first batch.'));
+    box.replaceChildren(el('p', 'empty', 'No AL marked yet. Choose a working day to start your first batch.'));
     return;
   }
   const table = el('table');
@@ -524,7 +584,20 @@ function renderBatches(batches, used) {
   for (const b of batches) {
     const body = table.createTBody();
     const row = body.insertRow();
-    row.append(el('td', '', alDate(b.alStart)), el('td', '', alDate(b.alEnd)), el('td', 'n', b.al));
+    const jump = el('button', 'jump', alDate(b.alStart));
+    jump.type = 'button';
+    jump.title = 'Show in calendar';
+    const start = el('td');
+    start.append(jump);
+    body.addEventListener('click', () => {
+      const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      cells.get(b.alStart).scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' });
+      spotlight(b);
+      setTimeout(spotlight, 1800);
+    });
+    body.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') spotlight(b); });
+    body.addEventListener('pointerleave', () => spotlight());
+    row.append(start, el('td', '', alDate(b.alEnd)), el('td', 'n', b.al));
     const from = label(b.start) + (b.startHalf === 'PM' ? ' PM' : '');
     const to = label(b.end) + (b.endHalf === 'AM' ? ' AM' : '');
     const span = from === to || (b.start === b.end) ? alDate(b.start) : `${from} to ${to}`;
@@ -552,6 +625,59 @@ function renderOIL() {
     ...OIL_HOLIDAYS.map(iso => row(label(iso), HOLIDAYS[iso])),
     row('Marked on', placed.length ? placed.map(label).join(', ') : 'None yet')
   );
+}
+
+// Picks out one break in the calendar, or none.
+function spotlight(run) {
+  for (const [iso, cell] of cells) {
+    cell.classList.toggle('spot', !!run && iso >= run.start && iso <= run.end);
+  }
+}
+
+// Shows what the break would be if the pointed-at day were marked with the current tool.
+let pointedAt = null;
+function showPreview(iso = pointedAt) {
+  pointedAt = iso;
+  const tip = $('tip');
+  tip.hidden = true;
+  document.querySelectorAll('.preview, [class*="ghost-"]').forEach(cell => {
+    cell.classList.remove('preview', ...TYPES.map(t => 'ghost-' + t));
+    if (!cell.classList.contains('in-break')) cell.classList.remove('run-start', 'run-end');
+  });
+  if (!iso) return;
+
+  const tool = currentTool();
+  const marked = state.plan[iso];
+  let plan = state.plan;
+  let text = '';
+  if (!marked) {
+    if (tool === 'CLEAR') return;
+    if (tool === 'OIL' && countOIL(plan) >= OIL_HOLIDAYS.length) text = 'No OIL left';
+    else plan = { ...plan, [iso]: tool };
+  }
+  if (!text) {
+    const run = findBreaks(plan).find(b => iso >= b.start && iso <= b.end);
+    const cost = [run.al && `${run.al} AL`, run.oil && `${run.oil} OIL`].filter(Boolean).join(' + ');
+    text = `${cost}, ${plural(run.days, 'day')} off`;
+    if (!marked) {
+      cells.get(iso).classList.add('ghost-' + tool);
+      for (const [day, cell] of cells) {
+        if (day < run.start || day > run.end || cell.classList.contains('in-break')) continue;
+        cell.classList.add('preview');
+        cell.classList.toggle('run-start', day === run.start);
+        cell.classList.toggle('run-end', day === run.end);
+      }
+    }
+  }
+
+  tip.textContent = text;
+  tip.hidden = false;
+  const box = cells.get(iso).getBoundingClientRect();
+  const left = Math.min(Math.max(8, box.left + box.width / 2 - tip.offsetWidth / 2),
+    document.documentElement.clientWidth - tip.offsetWidth - 8);
+  const above = box.top - tip.offsetHeight - 4;
+  const top = above > document.querySelector('.bar').getBoundingClientRect().bottom ? above : box.bottom + 4;
+  tip.style.transform = `translate(${Math.round(left)}px, ${Math.round(top)}px)`;
 }
 
 let messageTimer;
@@ -586,6 +712,7 @@ function focusDay(iso) {
   document.querySelectorAll('.day[tabindex="0"]').forEach(c => { c.tabIndex = -1; });
   cells.get(iso).tabIndex = 0;
   cells.get(iso).focus();
+  if (cells.get(iso).matches(':focus-visible')) showPreview(iso);
 }
 
 const workdayAt = target => {
@@ -611,7 +738,16 @@ function wireUp() {
     if (drag && !(e.buttons & 1)) drag = null;
     const iso = drag && workdayAt(e.target);
     if (iso) mark(iso, drag);
+    if (e.pointerType === 'mouse') showPreview(workdayAt(e.target));
   });
+  calendar.addEventListener('pointerleave', () => showPreview(null));
+  calendar.addEventListener('focusin', e => {
+    if (e.target.matches('button.day:focus-visible')) showPreview(e.target.dataset.date);
+  });
+  calendar.addEventListener('focusout', e => {
+    if (e.target.dataset.date === pointedAt) showPreview(null);
+  });
+  window.addEventListener('scroll', () => showPreview(null), { passive: true });
   window.addEventListener('pointerup', () => { drag = null; });
   window.addEventListener('pointercancel', () => { drag = null; });
   calendar.addEventListener('click', e => {

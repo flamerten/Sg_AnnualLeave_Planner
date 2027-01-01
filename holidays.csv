@@ -2,16 +2,16 @@
 # Source: https://www.mom.gov.sg/employment-practices/public-holidays
 # Source last updated: 2026-06-19
 # Retrieved: 2027-01-01
-date,name,oil
-2027-01-01,New Year's Day,no
-2027-02-06,Chinese New Year,yes
-2027-02-07,Chinese New Year,no
-2027-02-08,Chinese New Year (in place of Sun 7 Feb),no
-2027-03-10,Hari Raya Puasa,no
-2027-03-26,Good Friday,no
-2027-05-01,Labour Day,yes
-2027-05-17,Hari Raya Haji,no
-2027-05-20,Vesak Day,no
-2027-08-09,National Day,no
-2027-10-28,Deepavali,no
-2027-12-25,Christmas Day,yes
+date,name,oil,icon
+2027-01-01,New Year's Day,no,new-year.svg
+2027-02-06,Chinese New Year,yes,mandarin-oranges.svg
+2027-02-07,Chinese New Year,no,mandarin-oranges.svg
+2027-02-08,Chinese New Year (in place of Sun 7 Feb),no,mandarin-oranges.svg
+2027-03-10,Hari Raya Puasa,no,ketupat.svg
+2027-03-26,Good Friday,no,cross.svg
+2027-05-01,Labour Day,yes,hammer.svg
+2027-05-17,Hari Raya Haji,no,mosque.svg
+2027-05-20,Vesak Day,no,lotus.svg
+2027-08-09,National Day,no,bunting.svg
+2027-10-28,Deepavali,no,oil-lamp.svg
+2027-12-25,Christmas Day,yes,christmas-tree.svg
