@@ -1,26 +1,34 @@
-/* Colours, page layout and shared pieces. Change colours here: each is light-dark(light, dark). */
+/* Colours, fonts, page layout and shared pieces. Change colours here: each is light-dark(light, dark). */
+
+@font-face { font-family: Gabarito; src: url("../fonts/gabarito.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: Figtree; src: url("../fonts/figtree.woff2") format("woff2"); font-weight: 300 900; font-display: swap; }
 
 :root {
   color-scheme: light dark;   /* Follows the device, unless the theme switch sets data-theme. */
-  --page: light-dark(#f5f5f5, #1a1a1a);
-  --panel: light-dark(#ffffff, #292929);
-  --ink: light-dark(#242424, #f5f5f5);
-  --muted: light-dark(#5c5c5c, #b3b3b3);
-  --line: light-dark(#e0e0e0, #404040);
-  --off: light-dark(#f3f3f3, #333333);
-  --accent: light-dark(#0f6cbd, #62abf5);
-  --on-accent: light-dark(#ffffff, #061724);
-  --al: light-dark(#0f6cbd, #62abf5);
-  --on-al: light-dark(#ffffff, #061724);
-  --al-text: light-dark(#0f5ca3, #7dbaf8);
-  --oil: light-dark(#0e700e, #6cc26c);
-  --on-oil: light-dark(#ffffff, #052505);
-  --ph: light-dark(#b10e1c, #f39a9f);
-  --ph-tint: light-dark(#fdf0f1, #4a2326);
-  --break: light-dark(#cfe4fa, #12395a);
-  --break-strong: light-dark(#96c6f5, #1d5689);
-  --block: light-dark(#8764b8, #b79be0);
-  --block-tint: light-dark(rgb(217 201 240 / .6), rgb(74 58 104 / .65));   /* See-through, so leave shows under a block. */
+  --page: light-dark(#f0efe0, #101217);
+  --panel: light-dark(#ffffff, #1a1d24);
+  --ink: light-dark(#1b2b57, #eceae0);
+  --muted: light-dark(#55607a, #a7afba);
+  --line: light-dark(#dad8c3, #31363f);
+  --off: light-dark(#f5f4e9, #23272f);
+  --accent: light-dark(#304b8e, #aaccd6);
+  --on-accent: light-dark(#ffffff, #10202a);
+  --al: light-dark(#304b8e, #aaccd6);
+  --on-al: light-dark(#ffffff, #10202a);
+  --al-text: light-dark(#304b8e, #b9d6df);
+  --oil: light-dark(#ffc247, #f6c65b);
+  --on-oil: #3a2500;
+  --oil-text: light-dark(#8a5600, #f6c65b);
+  --ph: light-dark(#b53a20, #ffae9a);
+  --ph-tint: light-dark(#ffe3d8, #472a28);
+  --break: light-dark(#c6edf5, #2b3b54);
+  --break-strong: light-dark(#83d7ea, #3d587f);
+  --block: light-dark(#2f8f6b, #7fd1a9);
+  --block-tint: light-dark(rgb(196 232 212 / .75), rgb(38 84 68 / .75));   /* See-through, so leave shows under a block. */
+  /* The header: sky, then ridges from far to near. The nearest ridge is --panel, so it runs into the top bar. */
+  --sky: light-dark(#304b8e, #1f2735);
+  --ridge-far: light-dark(#4688bd, #2f3c52);
+  --ridge-mid: light-dark(#83d7ea, #465a78);
 }
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
@@ -31,10 +39,11 @@ body {
   margin: 0;
   background: var(--page);
   color: var(--ink);
-  font: 16px/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", sans-serif;
+  font: 16px/1.5 Figtree, "Segoe UI", system-ui, -apple-system, "Helvetica Neue", sans-serif;
   font-variant-numeric: tabular-nums;
 }
 h1, h2, h3, p { margin: 0; }
+h1, h2 { font-family: Gabarito, Figtree, "Segoe UI", system-ui, sans-serif; font-weight: 700; }
 a { color: var(--al-text); }
 button, input { font: inherit; color: inherit; }
 :focus-visible { outline: 3px solid var(--al-text); outline-offset: 2px; }
@@ -44,9 +53,16 @@ button, input { font: inherit; color: inherit; }
   clip-path: inset(50%); white-space: nowrap;
 }
 
-header { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 20px; padding: 14px 0 12px; }
-h1 { font-size: 1.375rem; font-weight: 600; line-height: 1.2; letter-spacing: -.01em; text-wrap: balance; }
-header p { flex: 1 1 260px; font-size: .9rem; color: var(--muted); text-wrap: pretty; }
+header { background: var(--sky); color: #fff; }
+header .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; padding-top: 20px; }
+h1 { font-size: 1.9rem; line-height: 1.15; text-wrap: balance; }
+header p { flex: 1 1 260px; font-size: .9rem; color: #dfe8f3; text-wrap: pretty; }
+/* The drawing is 2400 wide. Narrower screens see its middle, and wider ones scale it up.
+   It tucks 1px under the top bar, so no gap shows between them. */
+.ridges { display: block; width: 100%; height: max(84px, 3.5vw); margin-bottom: -1px; }
+.ridges .far { fill: var(--ridge-far); }
+.ridges .mid { fill: var(--ridge-mid); }
+.ridges .near { fill: var(--panel); }
 
 /* Page layout */
 main { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 20px; padding-block: 20px 48px; align-items: start; }
@@ -61,17 +77,17 @@ main { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 20px; pa
 /* The theme switch */
 .segments {
   display: flex; margin: 0; padding: 0; overflow: hidden;
-  border: 1px solid var(--line); border-radius: 8px; background: var(--panel);
+  border: 1px solid rgb(255 255 255 / .4); border-radius: 8px;
 }
 .segments label { position: relative; cursor: pointer; }
-.segments label + label { border-left: 1px solid var(--line); }
+.segments label + label { border-left: 1px solid rgb(255 255 255 / .4); }
 .segments input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
 .segments span { display: grid; place-items: center; min-height: 36px; padding: 0 13px; font-size: .875rem; }
-.segments label:hover span { background: var(--off); }
-.segments input:checked + span { background: var(--break); color: var(--al-text); font-weight: 600; }
-.segments input:focus-visible + span { outline: 3px solid var(--al-text); outline-offset: -3px; }
+.segments label:hover span { background: rgb(255 255 255 / .15); }
+.segments input:checked + span { background: #f0efe0; color: #1b2b57; font-weight: 600; }
+.segments:has(:focus-visible) { outline: 3px solid #fff; outline-offset: 2px; }
 
-#setup { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 20px; margin-bottom: 24px; }
+#setup { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 20px; margin-block: 24px; }
 #setup p { max-width: 70ch; margin-bottom: 14px; white-space: pre-line; }
 #setup label { font-weight: 600; }
 #setup input { display: block; margin-top: 6px; max-width: 100%; font-weight: 400; }
@@ -91,7 +107,7 @@ footer p { max-width: 80ch; }
 }
 @media (max-width: 620px) {
   .wrap { padding-inline: 16px; }
-  h1 { font-size: 1.2rem; }
+  h1 { font-size: 1.6rem; }
   header p { order: 1; flex-basis: 100%; }
 }
 @media (pointer: coarse) {

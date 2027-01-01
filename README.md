@@ -35,7 +35,7 @@ The icons were drawn for this project. They are not the ones on mom.gov.sg, whos
 - Weekends, public holidays and OIL between AL days keep them together as one entry under "AL to apply". A worked half day splits them.
 - Going over your AL is allowed and shown as a warning.
 - Blocks are your own notes on any range of dates, such as an office shutdown. They never use AL or OIL.
-- Shaded days are not working days: weekends in grey and public holidays in red.
+- Shaded days are not working days: weekends in sand (grey in the dark theme) and public holidays in coral.
 
 Your plan is saved in your browser's local storage only, separately for each country and year. So is your choice of System, Light or Dark theme, which applies to all of them.
 
@@ -57,7 +57,8 @@ There is no build step: edit a file and reload the page.
 | --- | --- |
 | Holidays, country or year | `holidays.csv` |
 | Wording and layout of the page | `index.html` |
-| Colours (light and dark side by side) and shared styles | `css/base.css` |
+| Colours (light and dark side by side), fonts and shared styles | `css/base.css` |
+| The mountains in the header | The `ridges` drawing in `index.html`, coloured in `css/base.css` |
 | The icon on the browser tab | `icons/favicon.svg` |
 | Top bar styles | `css/controls.css` |
 | Calendar styles | `css/calendar.css` |
@@ -83,4 +84,4 @@ The scripts are plain files rather than ES modules, because browsers block modul
 
 ## License
 
-The code and icons are under the [MIT License](LICENSE).
+The code and icons are under the [MIT License](LICENSE). The fonts, Gabarito and Figtree, are under the SIL Open Font License; each has its own license file in `fonts`.

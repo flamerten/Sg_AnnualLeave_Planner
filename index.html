@@ -13,8 +13,8 @@
 <link rel="stylesheet" href="css/summary.css">
 </head>
 <body>
-<div class="wrap">
-  <header>
+<header>
+  <div class="wrap">
     <h1 id="title">Annual Leave Planner</h1>
     <p>Pick a leave type, then choose your days. With a mouse, you can drag to mark several. Use Block for your own notes.</p>
     <fieldset class="segments" id="theme">
@@ -23,7 +23,14 @@
       <label><input type="radio" name="theme" value="light"><span>Light</span></label>
       <label><input type="radio" name="theme" value="dark"><span>Dark</span></label>
     </fieldset>
-  </header>
+  </div>
+  <svg class="ridges" viewBox="0 0 2400 84" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <path class="far" d="M0 84L0 50 90 30 140 40 250 10 330 38 380 30 500 58 610 26 660 36 760 6 850 40 900 32 1010 56 1110 24 1150 33 1260 4 1345 36 1400 27 1510 54 1600 30 1640 38 1750 8 1850 44 1905 34 2010 58 2120 22 2170 34 2270 12 2400 50 2400 84z"/>
+    <path class="mid" d="M0 84L0 62 120 40 170 50 230 42 370 70 470 44 520 52 600 34 720 66 790 54 880 68 990 36 1040 48 1090 42 1230 70 1350 46 1390 53 1480 32 1600 64 1670 52 1770 70 1890 40 1940 50 2000 43 2130 70 2230 46 2280 54 2400 62 2400 84z"/>
+    <path class="near" d="M0 84L0 76 160 62 230 70 330 60 520 80 680 64 750 71 840 61 1010 79 1130 63 1200 70 1300 58 1480 80 1620 65 1690 72 1800 60 1980 79 2120 64 2190 71 2290 62 2400 76 2400 84z"/>
+  </svg>
+</header>
+<div class="wrap">
   <section id="setup" hidden>
     <p id="setup-text" role="alert"></p>
     <label>Choose a holiday file <input type="file" id="setup-file" accept=".csv,.txt"></label>

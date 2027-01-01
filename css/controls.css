@@ -3,7 +3,7 @@
 .bar {
   position: sticky; top: 0; z-index: 5;
   background: var(--panel);
-  border-block: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
 }
 .bar .wrap {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
@@ -17,7 +17,7 @@
   background: var(--panel); font-size: 1rem; font-weight: 600;
 }
 .stat { white-space: nowrap; }
-.stat b { margin-right: 5px; font-size: 1.1rem; }
+.stat b { margin-right: 5px; font: 700 1.5rem/1 Gabarito, Figtree, "Segoe UI", system-ui, sans-serif; }
 .stat span { font-size: .85rem; color: var(--muted); }
 .stat.over b, .stat.over span { color: var(--ph); }
 
