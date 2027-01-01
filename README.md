@@ -35,9 +35,9 @@ The icons were drawn for this project. They are not the ones on mom.gov.sg, whos
 - Weekends, public holidays and OIL between AL days keep them together as one entry under "AL to apply". A worked half day splits them.
 - Going over your AL is allowed and shown as a warning.
 - Blocks are your own notes on any range of dates, such as an office shutdown. They never use AL or OIL.
-- Shaded days are not working days: weekends and public holidays.
+- Shaded days are not working days: weekends in grey and public holidays in red.
 
-Your plan is saved in your browser's local storage only, separately for each country and year.
+Your plan is saved in your browser's local storage only, separately for each country and year. So is your choice of System, Light or Dark theme, which applies to all of them.
 
 ## Run locally
 
@@ -57,7 +57,7 @@ There is no build step: edit a file and reload the page.
 | --- | --- |
 | Holidays, country or year | `holidays.csv` |
 | Wording and layout of the page | `index.html` |
-| Colours and shared styles | `css/base.css` |
+| Colours (light and dark side by side) and shared styles | `css/base.css` |
 | Top bar styles | `css/controls.css` |
 | Calendar styles | `css/calendar.css` |
 | Side panel and block dialog styles | `css/summary.css` |
@@ -68,9 +68,10 @@ There is no build step: edit a file and reload the page.
 | Balances, and the AL and OIL lists | `js/summary.js` |
 | Blocks | `js/blocks.js` |
 | Clicking, dragging and the keyboard | `js/input.js` |
+| The System, Light and Dark switch | `js/theme.js` |
 | Startup, and what gets redrawn after a change | `js/main.js` |
 
-`js/dom.js` and `js/dates.js` hold small helpers used by the rest. A new script needs its own `<script>` line in `index.html`, above `main.js`.
+`js/dom.js` and `js/dates.js` hold small helpers used by the rest. A new script needs its own `<script>` line in `index.html`, above `main.js`. Only `js/theme.js` loads earlier, in the page head, so the saved theme applies before anything is drawn.
 
 The scripts are plain files rather than ES modules, because browsers block modules on a page opened straight from disk.
 
