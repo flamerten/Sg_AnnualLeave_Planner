@@ -34,6 +34,8 @@ The icons were drawn for this project. They are not the ones on mom.gov.sg, whos
 - AL can be a full day, a morning or an afternoon (0.5 each). OIL is taken as full days.
 - Weekends, public holidays and OIL between AL days keep them in one batch. A worked half day splits them.
 - Going over your AL is allowed and shown as a warning.
+- Blocks are your own notes on any range of dates, such as an office shutdown. They never use AL or OIL.
+- Shaded days are not working days: weekends and public holidays.
 
 Your plan is saved in your browser's local storage only, separately for each country and year.
 

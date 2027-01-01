@@ -11,16 +11,19 @@
     --page: #fbfcfe;
     --panel: #f0f4fb;
     --ink: #16203a;
-    --muted: #5b6680;
+    --muted: #525c75;
     --line: #d8dfec;
     --al: #2b55e0;
     --on-al: #ffffff;
     --al-text: #2b55e0;
     --oil: #0f7a55;
     --on-oil: #ffffff;
-    --ph: #cc2936;
-    --break: #dfe8ff;
-    --break-strong: #b9ccff;
+    --ph: #bd1f2d;
+    --off: #eceef2;
+    --break: #d3e0ff;
+    --break-strong: #aec5ff;
+    --block: #ffd466;
+    --on-block: #3b2a00;
   }
   @media (prefers-color-scheme: dark) {
     :root {
@@ -35,8 +38,11 @@
       --oil: #5fcfa0;
       --on-oil: #04211a;
       --ph: #ff8a92;
-      --break: #233363;
-      --break-strong: #36509a;
+      --off: #1d2434;
+      --break: #2a3d78;
+      --break-strong: #3f5cb0;
+      --block: #e3b341;
+      --on-block: #241a00;
     }
   }
 
@@ -104,6 +110,7 @@
   .swatch.AM { background-image: linear-gradient(var(--al) 50%, transparent 50%); }
   .swatch.PM { background-image: linear-gradient(transparent 50%, var(--al) 50%); }
   .swatch.OIL { background: var(--oil); }
+  .swatch.BLOCK { background: linear-gradient(transparent 30%, var(--block) 30% 70%, transparent 70%); }
 
   #setup { background: var(--panel); border-radius: 14px; padding: 20px; margin-bottom: 24px; }
   #setup p { max-width: 70ch; margin-bottom: 14px; white-space: pre-line; }
@@ -114,22 +121,27 @@
   main { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 44px; padding-block: 30px 56px; align-items: start; }
   .months { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 40px 36px; }
   .month h2 { font-size: 1.35rem; font-weight: 700; letter-spacing: -.015em; margin: 0 0 8px 6px; }
-  .week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); row-gap: 2px; }
-  .dow { font-size: .78rem; color: var(--muted); text-align: center; padding-bottom: 4px; }
+  /* Shade means "not a working day": the Saturday and Sunday columns, and holidays. */
+  .week {
+    display: grid; grid-template-columns: repeat(7, minmax(0, 1fr));
+    background: linear-gradient(to right, transparent calc(500% / 7), var(--off) 0);
+    border-radius: 12px;
+  }
+  .dow { font-size: .78rem; color: var(--muted); text-align: center; padding: 4px 0; }
 
   /* Each day has two layers behind its text: ::before is the band that joins up a
      whole break, and ::after is the solid tile for the leave itself. */
   .day {
     position: relative; isolation: isolate;
     display: grid; grid-template-rows: 1fr 1fr;
-    height: 58px; margin: 0; padding: 5px 0;
+    height: 60px; margin: 0; padding: 6px 0;
     border: 0; background: none; text-align: center;
     user-select: none; -webkit-user-select: none;
   }
   button.day { cursor: pointer; touch-action: manipulation; }
   .day::before, .day::after { content: ""; position: absolute; }
-  .day::before { inset: 2px 0; z-index: -2; transition: background-color .15s; }
-  .day::after { inset: 5px 3px; z-index: -1; border-radius: 10px; transition: transform .12s ease-out; }
+  .day::before { inset: 3px 0; z-index: -2; transition: background-color .15s; }
+  .day::after { inset: 6px 3px; z-index: -1; border-radius: 10px; transition: transform .12s ease-out; }
   .day > span { display: grid; place-items: center; line-height: 1; pointer-events: none; }
   .day .num { font-size: 1rem; }
   .day .tag { font-size: .72rem; font-weight: 700; }
@@ -138,8 +150,10 @@
   .day.holiday { color: var(--ph); }
   .day.holiday .num { font-weight: 700; font-size: .9rem; }
 
+  .day:where(.holiday:not(.weekend))::before { background: var(--off); border-radius: 12px; }
   .day.preview::before { background: color-mix(in srgb, var(--break) 60%, transparent); }
   .day.in-break::before { background: var(--break); }
+  .day.in-break::before, .day.preview::before { border-radius: 0; }
   .day.spot::before { background: var(--break-strong); }
   .day.run-start::before { left: 1px; border-top-left-radius: 13px; border-bottom-left-radius: 13px; }
   .day.run-end::before { right: 1px; border-top-right-radius: 13px; border-bottom-right-radius: 13px; }
@@ -157,6 +171,27 @@
   button.day:active::after { transform: scale(.92); }
   .day:focus-visible { outline-offset: -2px; border-radius: 12px; z-index: 1; }
   @keyframes pop { from { transform: scale(.72); opacity: .3; } }
+
+  /* The user's own blocks: one strip of bars under each week, stacked when they overlap. */
+  .blocks {
+    grid-column: 1 / -1; display: grid; grid-template-columns: subgrid;
+    grid-auto-flow: row dense; gap: 2px 0; padding-bottom: 6px;
+  }
+  .blocks:empty { display: none; }
+  .block {
+    margin: 0; padding: 2px 3px 2px 4px; border: 0; cursor: pointer; text-align: left;
+    background: var(--block); color: var(--on-block);
+    font-size: .75rem; font-weight: 600; line-height: 1.3; scroll-margin: 120px 0 40px;
+  }
+  .block > span {
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3;
+    overflow: hidden; overflow-wrap: anywhere; hyphens: auto;
+  }
+  .block.first { margin-left: 2px; border-top-left-radius: 6px; border-bottom-left-radius: 6px; }
+  .block.last { margin-right: 2px; border-top-right-radius: 6px; border-bottom-right-radius: 6px; }
+  .block:hover { filter: brightness(1.07); }
+  .blocking .day { cursor: pointer; }
+  .day.picking::after { background: var(--block); opacity: .6; }
 
   .holidays { list-style: none; margin: 8px 6px 0; padding: 0; font-size: .875rem; }
   .holidays li { display: flex; gap: 8px; padding: 1px 0; }
@@ -190,11 +225,43 @@
   .plain { margin: 8px 0 0; padding: 0; list-style: none; font-size: .925rem; }
   .plain li { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; }
   .plain li span:last-child { color: var(--muted); text-align: right; }
-  #reset {
-    margin-top: 26px; width: 100%; min-height: 44px; cursor: pointer;
+  .block-list { list-style: none; margin: 8px 0 0; padding: 0; }
+  .block-list button {
+    display: block; width: 100%; padding: 9px 0 9px 12px; text-align: left; cursor: pointer;
+    border: 0; border-left: 5px solid var(--block); background: none; overflow-wrap: anywhere;
+  }
+  .block-list button:hover { background: var(--break); }
+  .block-list li + li { margin-top: 8px; }
+  .block-list b { display: block; font-weight: 600; }
+  .block-list span { display: block; font-size: .875rem; color: var(--muted); }
+  #add-block { margin-top: 12px; }
+
+  dialog {
+    width: min(420px, calc(100vw - 32px)); padding: 24px;
+    border: 0; border-radius: 18px; background: var(--page); color: var(--ink);
+  }
+  dialog::backdrop { background: rgb(8 12 24 / .5); }
+  dialog h2 { font-size: 1.25rem; }
+  dialog label { display: block; margin-top: 16px; font-weight: 600; }
+  dialog input {
+    display: block; width: 100%; height: 46px; margin-top: 6px; padding: 0 12px;
+    border: 1px solid var(--muted); border-radius: 10px; background: var(--page); font-weight: 400;
+  }
+  .dates { display: grid; grid-template-columns: repeat(auto-fit, minmax(136px, 1fr)); column-gap: 12px; }
+  .dates input { min-width: 0; padding: 0 8px; }
+  .actions { display: flex; gap: 10px; margin-top: 24px; }
+  .actions [type="submit"] { background: var(--ink); color: var(--page); border-color: var(--ink); font-weight: 600; }
+  #block-delete { margin-left: auto; color: var(--ph); border-color: currentColor; }
+
+  .button {
+    min-height: 44px; padding: 0 18px; cursor: pointer;
     background: transparent; border: 1px solid var(--muted); border-radius: 10px;
   }
-  #reset:hover { background: var(--break); }
+  .button:hover { background: var(--break); }
+  .actions [type="submit"]:hover { background: var(--ink); opacity: .88; }
+  #reset {
+    margin-top: 26px; width: 100%;
+  }
 
   #message {
     position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 10;
@@ -225,6 +292,10 @@
     .tools .swatch { display: none; }
     .months { grid-template-columns: minmax(0, 1fr); }
   }
+  @media (max-width: 370px) {
+    .tools label > span { padding: 0 3px; font-size: .78rem; }
+    .entitlement input { width: 58px; padding: 0 8px; }
+  }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
   }
@@ -234,7 +305,7 @@
 <div class="wrap">
   <header>
     <h1 id="title">Annual Leave Planner</h1>
-    <p>Enter your leave, pick a leave type, then choose your days. With a mouse, point at a day to preview the break it gives you, and drag to mark several. Choose a marked day again to clear it.</p>
+    <p>Enter your leave, pick a leave type, then choose your days. With a mouse, point at a day to preview the break it gives you, and drag to mark several. Use Block to put your own note on any dates.</p>
   </header>
   <section id="setup" hidden>
     <p id="setup-text" role="alert"></p>
@@ -253,12 +324,13 @@
       <div class="stat" id="oil-stat"><b></b><span></span></div>
     </div>
     <fieldset class="tools" id="tools">
-      <legend class="sr-only">Leave type to mark</legend>
+      <legend class="sr-only">What to mark</legend>
       <label><input type="radio" name="tool" value="AL" checked><span><i class="swatch AL"></i>Full day</span></label>
       <label><input type="radio" name="tool" value="AM"><span><i class="swatch AM"></i>Morning</span></label>
       <label><input type="radio" name="tool" value="PM"><span><i class="swatch PM"></i>Afternoon</span></label>
       <label id="oil-tool"><input type="radio" name="tool" value="OIL"><span><i class="swatch OIL"></i>OIL</span></label>
       <label><input type="radio" name="tool" value="CLEAR"><span>Clear</span></label>
+      <label><input type="radio" name="tool" value="BLOCK"><span><i class="swatch BLOCK"></i>Block</span></label>
     </fieldset>
   </div>
 </div>
@@ -271,11 +343,17 @@
         <h2>AL batches</h2>
         <div id="batches"></div>
       </section>
+      <section>
+        <h2>My blocks</h2>
+        <p class="empty" id="no-blocks">Note the dates you need to plan around, such as an office shutdown. Blocks don't use any AL.</p>
+        <ul class="block-list" id="block-list"></ul>
+        <button class="button" id="add-block" type="button">Add block</button>
+      </section>
       <section id="oil-section">
         <h2>Off-in-lieu (OIL)</h2>
         <ul class="plain" id="oil-list"></ul>
       </section>
-      <button id="reset" type="button">Clear all marked days</button>
+      <button class="button" id="reset" type="button">Clear all marked days</button>
     </aside>
   </main>
   <footer>
@@ -284,6 +362,21 @@
   </footer>
 </div>
 </div>
+<dialog id="block-editor" aria-labelledby="block-title">
+  <form method="dialog">
+    <h2 id="block-title"></h2>
+    <label>Comment <input id="block-text" maxlength="80" required autocomplete="off"></label>
+    <div class="dates">
+      <label>From <input id="block-from" type="date" required></label>
+      <label>To <input id="block-to" type="date" required></label>
+    </div>
+    <div class="actions">
+      <button class="button" type="submit">Save</button>
+      <button class="button" id="block-cancel" type="button">Cancel</button>
+      <button class="button" id="block-delete" type="button">Delete</button>
+    </div>
+  </form>
+</dialog>
 <div id="tip" hidden></div>
 <div id="message" role="status"></div>
 
@@ -431,7 +524,8 @@ function findBreaks(plan) {
 }
 
 /* ---------- State ---------- */
-let state = { entitlement: null, plan: {} };
+// blocks: [{ from, to, text }], the user's own notes. They never affect AL or OIL.
+let state = { entitlement: null, plan: {}, blocks: [] };
 
 function cleanEntitlement(value) {
   const n = parseFloat(value);
@@ -446,6 +540,8 @@ function load() {
     for (const [iso, type] of Object.entries(saved.plan || {})) {
       if (isWorkday(iso) && TYPES.includes(type)) state.plan[iso] = type;
     }
+    const inYear = iso => /^\d{4}-\d{2}-\d{2}$/.test(iso) && iso >= FIRST && iso <= LAST;
+    state.blocks = (saved.blocks || []).filter(b => b.text && inYear(b.from) && inYear(b.to) && b.from <= b.to);
   } catch { /* Nothing saved, or storage is unavailable: start fresh. */ }
 }
 function save() {
@@ -455,6 +551,8 @@ function save() {
 /* ---------- Calendar ---------- */
 const $ = id => document.getElementById(id);
 const cells = new Map();
+const blockRows = new Map();   // date -> the strip for blocks under its week
+const column = iso => (dow(iso) + 6) % 7 + 1;
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -486,6 +584,8 @@ function buildCalendar() {
     ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].forEach(d => grid.append(el('div', 'dow', d)));
     const holidays = el('ul', 'holidays');
 
+    let strip;
+    let row = 0;
     const prefix = `${YEAR}-${String(m + 1).padStart(2, '0')}-`;
     for (let iso = prefix + '01'; iso.startsWith(prefix); iso = addDays(iso, 1)) {
       const number = Number(iso.slice(8));
@@ -493,7 +593,14 @@ function buildCalendar() {
       if (isWorkday(iso)) { cell.type = 'button'; cell.tabIndex = -1; }
       cell.dataset.date = iso;
       cell.append(el('span', 'num', number), el('span', 'tag'));
-      if (number === 1) cell.style.gridColumnStart = (dow(iso) + 6) % 7 + 1;
+      if (number === 1 || column(iso) === 1) {
+        row += 2;
+        strip = el('div', 'blocks');
+        strip.style.gridRow = row + 1;
+        grid.append(strip);
+      }
+      cell.style.gridArea = `${row} / ${column(iso)}`;
+      blockRows.set(iso, strip);
       if (iso === today) { cell.classList.add('today'); cell.setAttribute('aria-current', 'date'); }
       if (isWeekend(iso)) cell.classList.add('weekend');
       if (HOLIDAYS[iso]) {
@@ -506,7 +613,7 @@ function buildCalendar() {
         holidays.append(item);
       }
       cells.set(iso, cell);
-      grid.append(cell);
+      strip.before(cell);
     }
     month.append(grid);
     if (holidays.children.length) month.append(holidays);
@@ -565,6 +672,7 @@ function render() {
 
   renderBatches(breaks.filter(b => b.al), used);
   renderOIL();
+  renderBlockList();
   showPreview();
 }
 
@@ -627,6 +735,110 @@ function renderOIL() {
   );
 }
 
+/* ---------- Blocks ---------- */
+const rangeLabel = (from, to) => (from === to ? label(from) : `${label(from)} to ${label(to)}`);
+
+// Draws each block as a bar, split where a week or month ends.
+function drawBlocks() {
+  new Set(blockRows.values()).forEach(strip => strip.replaceChildren());
+  state.blocks.sort((a, b) => a.from.localeCompare(b.from) || b.to.localeCompare(a.to));
+  for (const block of state.blocks) {
+    let from = block.from;
+    while (from <= block.to) {
+      let to = from;
+      while (to < block.to && column(to) < 7 && blockRows.get(addDays(to, 1)) === blockRows.get(from)) to = addDays(to, 1);
+      const bar = el('button', 'block');
+      bar.type = 'button';
+      bar.title = block.text;
+      bar.setAttribute('aria-label', `Block: ${block.text}, ${rangeLabel(block.from, block.to)}`);
+      bar.append(el('span', '', block.text));
+      bar.style.gridColumn = `${column(from)} / ${column(to) + 1}`;
+      bar.classList.toggle('first', from === block.from);
+      bar.classList.toggle('last', to === block.to);
+      bar.dataset.block = state.blocks.indexOf(block);
+      bar.addEventListener('click', () => editBlock(block));
+      blockRows.get(from).append(bar);
+      from = addDays(to, 1);
+    }
+  }
+}
+
+function renderBlockList() {
+  $('no-blocks').hidden = state.blocks.length > 0;
+  $('block-list').replaceChildren(...state.blocks.map(block => {
+    let working = 0;
+    let onLeave = 0;
+    for (let iso = block.from; iso <= block.to; iso = addDays(iso, 1)) {
+      const type = state.plan[iso];
+      if (isWorkday(iso)) working += 1;
+      if (type) onLeave += type === 'OIL' ? 1 : COST[type];
+    }
+    const button = el('button');
+    button.type = 'button';
+    button.title = 'Edit block';
+    button.append(el('b', '', block.text), el('span', '', rangeLabel(block.from, block.to)),
+      el('span', '', `${plural(working, 'working day')}, ${onLeave} on leave`));
+    button.addEventListener('click', () => editBlock(block));
+    const item = el('li');
+    item.append(button);
+    return item;
+  }));
+}
+
+let editing = null;   // The block being edited, or null for a new one
+function editBlock(block, from = '', to = from) {
+  editing = block;
+  $('block-title').textContent = block ? 'Edit block' : 'Add block';
+  $('block-delete').hidden = !block;
+  $('block-text').value = block ? block.text : '';
+  $('block-from').value = block ? block.from : from;
+  $('block-to').value = block ? block.to : to;
+  $('block-to').min = $('block-from').value || FIRST;
+  showPreview(null);
+  $('block-editor').showModal();
+  $('block-text').focus();
+}
+
+function wireUpBlocks() {
+  const from = $('block-from');
+  const to = $('block-to');
+  const text = $('block-text');
+  from.min = FIRST;
+  from.max = to.max = LAST;
+  from.addEventListener('change', () => {
+    to.min = from.value || FIRST;
+    if (from.value && to.value < from.value) to.value = from.value;
+  });
+  text.addEventListener('input', () => text.setCustomValidity(''));
+
+  const finish = () => {
+    drawBlocks();
+    save();
+    render();
+    $('block-editor').close();
+  };
+  $('block-editor').querySelector('form').addEventListener('submit', e => {
+    e.preventDefault();
+    if (!text.value.trim()) {
+      text.setCustomValidity('Enter a comment.');
+      text.reportValidity();
+      return;
+    }
+    const block = { from: from.value, to: to.value, text: text.value.trim() };
+    if (editing) state.blocks.splice(state.blocks.indexOf(editing), 1);
+    state.blocks.push(block);
+    finish();
+    document.querySelector(`[data-block="${state.blocks.indexOf(block)}"]`).focus();
+  });
+  $('block-delete').addEventListener('click', () => {
+    state.blocks.splice(state.blocks.indexOf(editing), 1);
+    finish();
+    say('Block deleted.');
+  });
+  $('block-cancel').addEventListener('click', () => $('block-editor').close());
+  $('add-block').addEventListener('click', () => editBlock(null));
+}
+
 // Picks out one break in the calendar, or none.
 function spotlight(run) {
   for (const [iso, cell] of cells) {
@@ -636,12 +848,13 @@ function spotlight(run) {
 
 // Shows what the break would be if the pointed-at day were marked with the current tool.
 let pointedAt = null;
+let blockStart = null;   // Where a drag with the Block tool began
 function showPreview(iso = pointedAt) {
   pointedAt = iso;
   const tip = $('tip');
   tip.hidden = true;
-  document.querySelectorAll('.preview, [class*="ghost-"]').forEach(cell => {
-    cell.classList.remove('preview', ...TYPES.map(t => 'ghost-' + t));
+  document.querySelectorAll('.preview, .picking, [class*="ghost-"]').forEach(cell => {
+    cell.classList.remove('preview', 'picking', ...TYPES.map(t => 'ghost-' + t));
     if (!cell.classList.contains('in-break')) cell.classList.remove('run-start', 'run-end');
   });
   if (!iso) return;
@@ -650,7 +863,11 @@ function showPreview(iso = pointedAt) {
   const marked = state.plan[iso];
   let plan = state.plan;
   let text = '';
-  if (!marked) {
+  if (tool === 'BLOCK') {
+    const [from, to] = [blockStart || iso, iso].sort();
+    for (const [day, cell] of cells) cell.classList.toggle('picking', day >= from && day <= to);
+    text = rangeLabel(from, to);
+  } else if (!marked) {
     if (tool === 'CLEAR') return;
     if (tool === 'OIL' && countOIL(plan) >= OIL_HOLIDAYS.length) text = 'No OIL left';
     else plan = { ...plan, [iso]: tool };
@@ -715,8 +932,9 @@ function focusDay(iso) {
   if (cells.get(iso).matches(':focus-visible')) showPreview(iso);
 }
 
-const workdayAt = target => {
-  const cell = target.closest('button.day');
+// Blocks can go on any day, leave only on working days.
+const dayAt = target => {
+  const cell = target.closest(currentTool() === 'BLOCK' ? '.day' : 'button.day');
   return cell ? cell.dataset.date : null;
 };
 
@@ -729,35 +947,56 @@ function wireUp() {
   // Touch and keyboard: mark on click, so swiping still scrolls the page.
   calendar.addEventListener('pointerdown', e => {
     pointer = e.pointerType;
-    const iso = workdayAt(e.target);
+    const iso = dayAt(e.target);
     if (!iso || pointer !== 'mouse' || e.button !== 0) return;
+    if (currentTool() === 'BLOCK') {
+      blockStart = iso;
+      showPreview(iso);
+      return;
+    }
     drag = actionFor(iso);
     mark(iso, drag);
   });
   calendar.addEventListener('pointerover', e => {
-    if (drag && !(e.buttons & 1)) drag = null;
-    const iso = drag && workdayAt(e.target);
+    if (!(e.buttons & 1)) drag = blockStart = null;
+    const iso = drag && dayAt(e.target);
     if (iso) mark(iso, drag);
-    if (e.pointerType === 'mouse') showPreview(workdayAt(e.target));
+    // While a block is being dragged, gaps and bars keep the last day pointed at.
+    if (e.pointerType === 'mouse') showPreview(dayAt(e.target) || (blockStart ? pointedAt : null));
   });
-  calendar.addEventListener('pointerleave', () => showPreview(null));
+  calendar.addEventListener('pointerleave', () => { if (!blockStart) showPreview(null); });
   calendar.addEventListener('focusin', e => {
     if (e.target.matches('button.day:focus-visible')) showPreview(e.target.dataset.date);
   });
   calendar.addEventListener('focusout', e => {
     if (e.target.dataset.date === pointedAt) showPreview(null);
   });
-  window.addEventListener('scroll', () => showPreview(null), { passive: true });
-  window.addEventListener('pointerup', () => { drag = null; });
-  window.addEventListener('pointercancel', () => { drag = null; });
+  window.addEventListener('scroll', () => { if (!blockStart) showPreview(null); }, { passive: true });
+  const showTool = () => calendar.classList.toggle('blocking', currentTool() === 'BLOCK');
+  $('tools').addEventListener('change', showTool);
+  showTool();
+  window.addEventListener('pointerup', () => {
+    if (blockStart) {
+      const range = [blockStart, pointedAt || blockStart].sort();
+      blockStart = null;
+      editBlock(null, ...range);
+    }
+    drag = null;
+  });
+  window.addEventListener('pointercancel', () => { drag = blockStart = null; });
   calendar.addEventListener('click', e => {
-    const iso = workdayAt(e.target);
-    if (iso && (e.detail === 0 || pointer !== 'mouse')) mark(iso, actionFor(iso));
+    const iso = dayAt(e.target);
+    const pressed = iso && (e.detail === 0 || pointer !== 'mouse');
+    if (currentTool() === 'BLOCK') {
+      if (pressed) editBlock(null, iso);
+      return;
+    }
+    if (pressed) mark(iso, actionFor(iso));
     if (iso) focusDay(iso);
   });
   calendar.addEventListener('keydown', e => {
     const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
-    let iso = workdayAt(e.target);
+    let iso = dayAt(e.target);
     if (!step || !iso) return;
     e.preventDefault();
     do { iso = addDays(iso, step); } while (cells.has(iso) && !isWorkday(iso));
@@ -775,7 +1014,7 @@ function wireUp() {
 
   $('reset').addEventListener('click', () => {
     if (!Object.keys(state.plan).length) return say('No days are marked.');
-    if (!confirm('Clear all marked AL and OIL days?')) return;
+    if (!confirm('Clear all marked AL and OIL days? Your blocks will stay.')) return;
     state.plan = {};
     save();
     render();
@@ -792,7 +1031,9 @@ function start(text) {
   }
   load();
   buildCalendar();
+  drawBlocks();
   wireUp();
+  wireUpBlocks();
   render();
   $('setup').hidden = true;
   $('app').hidden = false;
