@@ -3,7 +3,7 @@
 .months { display: grid; grid-template-columns: repeat(auto-fill, minmax(272px, 1fr)); gap: 16px; }
 .month { padding: 14px 12px 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; }
 .month h2 { font-size: 1.5rem; line-height: 1.3; color: var(--al-text); margin: 0 0 4px 8px; }
-/* Shade means "not a working day": sand (dark green in the dark theme) for weekends, orange for holidays. */
+/* Shade means "not a working day": sand (grey in the dark theme) for weekends, orange for holidays. */
 .week {
   display: grid; grid-template-columns: repeat(7, minmax(0, 1fr));
   background: linear-gradient(to right, transparent calc(500% / 7), var(--off) 0);

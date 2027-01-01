@@ -5,39 +5,42 @@
 
 :root {
   color-scheme: light dark;   /* Follows the device, unless the theme switch sets data-theme. */
-  --page: light-dark(#faf3e1, #12160f);
-  --panel: light-dark(#fffdf8, #1b2117);
-  --ink: light-dark(#2a3320, #efe9d8);
-  --muted: light-dark(#626650, #adb29c);
-  --line: light-dark(#e3d9bd, #343c2b);
-  --off: light-dark(#f6eeda, #262d20);
-  --accent: light-dark(#557945, #a5cb92);
-  --on-accent: light-dark(#ffffff, #14210d);
-  --al: light-dark(#557945, #a5cb92);
-  --on-al: light-dark(#ffffff, #14210d);
-  --al-text: light-dark(#426235, #b9d9a8);
-  --oil: #ffcb3d;
-  --on-oil: #3a2500;
-  --oil-text: light-dark(#855400, #ffcb3d);
+  --page: light-dark(#f5f3ef, #10141a);
+  --panel: light-dark(#ffffff, #191f28);
+  --ink: light-dark(#1f2d3d, #ebe7e0);
+  --muted: light-dark(#5a6472, #a8b1bd);
+  --line: light-dark(#dedad2, #313a46);
+  --off: light-dark(#f0ece5, #232a34);
+  --accent: light-dark(#2f6690, #9ccbea);
+  --on-accent: light-dark(#ffffff, #0f2233);
+  --al: light-dark(#2f6690, #9ccbea);
+  --on-al: light-dark(#ffffff, #0f2233);
+  --al-text: light-dark(#28597f, #b3d8f0);
+  --oil: #f1a344;
+  --on-oil: #352000;
+  --oil-text: light-dark(#8a4f00, #f6b869);
   --ph: light-dark(#a63c0e, #ffb184);
-  --ph-tint: light-dark(#fddfbd, #4a2b18);
-  --break: light-dark(#d9e9cd, #2d4227);
-  --break-strong: light-dark(#aed09c, #45673a);
+  --ph-tint: light-dark(#fbdccb, #4a2b1e);
+  --break: light-dark(#d5e8f5, #263d52);
+  --break-strong: light-dark(#a3cde8, #3a5f7e);
   --block: light-dark(#9440a0, #d79bea);
   --block-tint: light-dark(rgb(234 204 242 / .8), rgb(94 54 112 / .8));   /* See-through, so leave shows under a block. */
-  /* The autumn mountains in the header. */
-  --sky: light-dark(#ffcb3d, #1d2a20);
-  --on-sky: light-dark(#2a3320, #f3ecd8);
-  --peak: light-dark(#f1a344, #6b4a2b);
-  --peak-shade: light-dark(#dd8730, #573a22);
-  --snow: light-dark(#fff6dd, #cfc4a8);
-  --hill: light-dark(#5d9253, #34532f);
-  --meadow: light-dark(#557945, #24381f);
-  --pine: light-dark(#3c5c33, #1a2b17);
+  /* The header: snowy mountains under a blue sky, with autumn foothills. */
+  --sky: light-dark(#8fc7ea, #16263c);
+  --on-sky: light-dark(#16283a, #eef3f8);
+  --far: light-dark(#86a9c6, #2b3f58);
+  --far-snow: light-dark(#dcecf7, #7288a0);
+  --peak: light-dark(#5f7c99, #43576f);
+  --peak-shade: light-dark(#4b6580, #34465c);
+  --snow: light-dark(#ffffff, #dbe5ee);
+  --snow-shade: light-dark(#cfe0ee, #a9bbcc);
+  --hill: light-dark(#c8743a, #6e4025);
+  --meadow: light-dark(#9c4f27, #4b2a1a);
+  --pine: light-dark(#6f3519, #33190e);
   --leaf-gold: light-dark(#ffcb3d, #c2952f);
-  --leaf-amber: light-dark(#f1a344, #a86c2b);
-  --leaf-rust: light-dark(#c9562a, #8a3f22);
-  --trunk: light-dark(#5f4326, #3a2a1a);
+  --leaf-amber: light-dark(#f1a344, #b8752f);
+  --leaf-rust: light-dark(#a93f1c, #8f3d20);
+  --trunk: light-dark(#5a2f18, #2a160c);
 }
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
@@ -69,9 +72,12 @@ header p { flex: 1 1 260px; font-size: .9rem; text-wrap: pretty; }
 /* The drawing is 2400 wide. Narrower screens see its middle, and wider ones scale it up.
    It tucks 1px under the top bar, so no gap shows between them. */
 .mountains { display: block; width: 100%; height: max(120px, 5vw); margin-bottom: -1px; }
-.mountains .far { fill: var(--peak); }
-.mountains .far-shade { fill: var(--peak-shade); }
+.mountains .far { fill: var(--far); }
+.mountains .far-snow { fill: var(--far-snow); }
+.mountains .peak { fill: var(--peak); }
+.mountains .peak-shade { fill: var(--peak-shade); }
 .mountains .snow { fill: var(--snow); }
+.mountains .snow-shade { fill: var(--snow-shade); }
 .mountains .mid { fill: var(--hill); }
 .mountains .near { fill: var(--meadow); }
 .mountains .pine { fill: var(--pine); }

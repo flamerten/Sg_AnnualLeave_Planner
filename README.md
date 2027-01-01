@@ -35,7 +35,7 @@ The icons were drawn for this project. They are not the ones on mom.gov.sg, whos
 - Weekends, public holidays and OIL between AL days keep them together as one entry under "AL to apply". A worked half day splits them.
 - Going over your AL is allowed and shown as a warning.
 - Blocks are your own notes on any range of dates, such as an office shutdown. They never use AL or OIL.
-- Shaded days are not working days: weekends in sand (dark green in the dark theme) and public holidays in orange.
+- Shaded days are not working days: weekends in sand (grey in the dark theme) and public holidays in orange.
 
 Your plan is saved in your browser's local storage only, separately for each country and year. So is your choice of System, Light or Dark theme, which applies to all of them.
 
