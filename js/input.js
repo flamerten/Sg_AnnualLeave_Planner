@@ -4,17 +4,25 @@
 const currentTool = () => document.querySelector('input[name="tool"]:checked').value;
 const actionFor = iso => (state.plan[iso] === currentTool() ? 'CLEAR' : currentTool());
 
-function mark(iso, action) {
-  if ((state.plan[iso] || 'CLEAR') === action) return;
-  if (action === 'OIL' && countOIL(state.plan) >= OIL_HOLIDAYS.length) {
-    say(`All ${OIL_HOLIDAYS.length} OIL days are marked. Clear one to move it.`);
-    return;
+// Marks every working day from one date to another, in either direction. A drag passes
+// the plan as it was when it began, so dragging back restores the days left behind.
+function markRange(from, to, action, base = state.plan) {
+  const plan = { ...base };
+  const step = from <= to ? 1 : -1;
+  let outOfOIL = false;
+  for (let iso = from; step > 0 ? iso <= to : iso >= to; iso = addDays(iso, step)) {
+    if (!isWorkday(iso)) continue;
+    if (action === 'CLEAR') delete plan[iso];
+    else if (action === 'OIL' && plan[iso] !== 'OIL' && countOIL(plan) >= OIL_HOLIDAYS.length) outOfOIL = true;
+    else plan[iso] = action;
   }
+
   const before = countAL(state.plan);
-  if (action === 'CLEAR') delete state.plan[iso];
-  else state.plan[iso] = action;
-  const after = countAL(state.plan);
-  if (state.entitlement !== null && after > before && after > state.entitlement) {
+  const after = countAL(plan);
+  state.plan = plan;
+  if (outOfOIL) {
+    say(`All ${OIL_HOLIDAYS.length} OIL days are marked. Clear one to move it.`);
+  } else if (state.entitlement !== null && after > before && after > state.entitlement) {
     say(`You are ${plural(after - state.entitlement, 'day')} over your AL.`);
   }
   save();
@@ -36,10 +44,10 @@ const dayAt = target => {
 
 function wireUpCalendar() {
   const calendar = $('months');
-  let drag = null;
+  let drag = null;   // { action, from, to, base } while leave is being dragged
   let pointer = '';
 
-  // Mouse: mark on press so a drag can continue across days.
+  // Mouse: mark on press, then a drag marks every working day up to the one pointed at.
   // Touch and keyboard: mark on click, so swiping still scrolls the page.
   calendar.addEventListener('pointerdown', e => {
     pointer = e.pointerType;
@@ -50,13 +58,22 @@ function wireUpCalendar() {
       showPreview(iso);
       return;
     }
-    drag = actionFor(iso);
-    mark(iso, drag);
+    drag = { action: actionFor(iso), from: iso, to: iso, base: state.plan };
+    markRange(iso, iso, drag.action);
   });
   calendar.addEventListener('pointerover', e => {
     if (!(e.buttons & 1)) drag = blockStart = null;
-    const iso = drag && dayAt(e.target);
-    if (iso) mark(iso, drag);
+    if (drag) {
+      // A drag can end on a weekend or holiday, and gaps keep the last day pointed at.
+      const day = e.target.closest('.day');
+      if (!day || day.dataset.date === drag.to) return;
+      drag.to = day.dataset.date;
+      markRange(drag.from, drag.to, drag.action, drag.base);
+      let last = drag.to;
+      while (!isWorkday(last)) last = addDays(last, drag.from < last ? -1 : 1);
+      showPreview(drag.action === 'CLEAR' ? null : last);
+      return;
+    }
     // While a block is being dragged, gaps and bars keep the last day pointed at.
     if (e.pointerType === 'mouse') showPreview(dayAt(e.target) || (blockStart ? pointedAt : null));
   });
@@ -87,7 +104,7 @@ function wireUpCalendar() {
       if (pressed) editBlock(null, iso);
       return;
     }
-    if (pressed) mark(iso, actionFor(iso));
+    if (pressed) markRange(iso, iso, actionFor(iso));
     if (iso) focusDay(iso);
   });
   calendar.addEventListener('keydown', e => {
