@@ -4,7 +4,7 @@
 // Draws each block as a bar across its days, split where a week or month ends.
 function drawBlocks() {
   document.querySelectorAll('.block').forEach(bar => bar.remove());
-  cells.forEach(cell => cell.classList.remove('blocked'));
+  cells.forEach(cell => cell.style.removeProperty('--lanes'));
   state.blocks.sort((a, b) => a.from.localeCompare(b.from) || b.to.localeCompare(a.to));
   const taken = new Map();   // date -> the lanes its bars are in
   for (const block of state.blocks) {
@@ -36,12 +36,7 @@ function drawBlocks() {
       from = addDays(to, 1);
     }
   }
-  for (const [day, lanes] of taken) {
-    const cell = cells.get(day);
-    cell.classList.add('blocked');
-    cell.style.setProperty('--first', Math.min(...lanes));
-    cell.style.setProperty('--last', Math.max(...lanes));
-  }
+  for (const [day, lanes] of taken) cells.get(day).style.setProperty('--lanes', Math.max(...lanes) + 1);
 }
 
 function renderBlockList() {

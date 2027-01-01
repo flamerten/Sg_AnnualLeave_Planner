@@ -12,20 +12,20 @@
 .dow { font-size: .75rem; color: var(--muted); text-align: center; padding: 4px 0; }
 
 /* A week is drawn in layers, back to front: the band that joins up a whole break
-   (::before), the user's blocks, the solid tile for the leave itself (::after), then
+   (::before), the solid tile for the leave itself (::after), the user's blocks, then
    the text. So .day must not become a stacking context of its own. */
 .day {
-  --tile: transparent; --tile-opacity: 1;
+  --tile: transparent; --tile-opacity: 1; --lanes: 0;
   position: relative;
   display: grid; grid-template-rows: 21px 21px; align-content: space-between;
-  min-height: 50px; margin: 0; padding: 4px 0;
+  min-height: max(50px, 48px + var(--lanes) * 22px); margin: 0; padding: 4px 0;
   border: 0; background: none; text-align: center;
   user-select: none; -webkit-user-select: none;
 }
 button.day { cursor: pointer; touch-action: manipulation; }
 .day::before { content: ""; position: absolute; inset: 2px 0; z-index: 0; transition: background-color .15s; }
-.day::after, .day.blocked .tag::before {
-  content: ""; position: absolute; inset: 3px; z-index: 2; border-radius: 8px;
+.day::after {
+  content: ""; position: absolute; inset: 3px; z-index: 1; border-radius: 8px;
   background: var(--tile); opacity: var(--tile-opacity); transition: transform .12s ease-out;
 }
 .day > span { display: grid; place-items: center; line-height: 1; pointer-events: none; }
@@ -45,7 +45,7 @@ button.day { cursor: pointer; touch-action: manipulation; }
 
 .day:is(.AL, .AM, .PM) { --tile: var(--al); }
 .day.OIL { --tile: var(--oil); }
-.day:is(.AL, .AM, .PM, .OIL)::after, .day:is(.AL, .AM, .PM, .OIL) .tag::before { animation: pop .18s ease-out; }
+.day:is(.AL, .AM, .PM, .OIL)::after { animation: pop .18s ease-out; }
 .day.AM::after, .day.ghost-AM::after { bottom: 50%; border-radius: 8px 8px 2px 2px; }
 .day.PM::after, .day.ghost-PM::after { top: 50%; border-radius: 2px 2px 8px 8px; }
 .day.AL, .day.AM .num, .day.PM .tag { color: var(--on-al); }
@@ -61,7 +61,7 @@ button.day { cursor: pointer; touch-action: manipulation; }
 .day.today.OIL .num { background: var(--on-oil); color: var(--oil); }
 .day[class*="ghost-"] { --tile: var(--al); --tile-opacity: .24; }
 .day.ghost-OIL { --tile: var(--oil); }
-button.day:active::after, button.day:active .tag::before { transform: scale(.92); }
+button.day:active::after { transform: scale(.92); }
 /* The focus ring is drawn with the text, so blocks don't cut through it. */
 .day:focus-visible { outline: none; }
 .day:focus-visible .tag::after {
@@ -69,21 +69,15 @@ button.day:active::after, button.day:active .tag::before { transform: scale(.92)
 }
 @keyframes pop { from { transform: scale(.72); opacity: .3; } }
 
-/* The user's own blocks: bars between the number and the leave type, stacked in lanes
-   when they overlap. blocks.js sets --lane on a bar, and --first and --last (the lanes
-   in use) on each day a block covers. */
+/* The user's own blocks: see-through bars between the number and the leave type, stacked
+   in lanes when they overlap. blocks.js sets --lane on a bar, and --lanes (how many to
+   make room for) on each day a block covers. */
 .block {
-  z-index: 1; align-self: start; height: 24px;
-  margin: calc(24px + var(--lane) * 26px) 0 0; padding: 0 3px 0 4px; border: 0; cursor: pointer; text-align: left;
+  z-index: 2; align-self: start; height: 20px;
+  margin: calc(26px + var(--lane) * 22px) 0 0; padding: 0 3px 0 4px; border: 0; cursor: pointer; text-align: left;
   background: var(--block-tint); color: var(--ink);
   font-size: .75rem; font-weight: 500; line-height: 1.3; scroll-margin: 120px 0 40px;
 }
-/* On these days the leave tile comes in two parts, above and below the bars. Each part
-   covers 4px of the nearest bar, so the leave looks laid over the block. */
-.day.blocked { min-height: calc(72px + var(--last) * 26px); }
-.day.blocked .tag::before { bottom: auto; height: calc(25px + var(--first) * 26px); border-radius: 8px 8px 5px 5px; }
-.day.blocked::after { top: calc(44px + var(--last) * 26px); bottom: 3px; border-radius: 5px 5px 8px 8px; }
-.day.blocked:is(.AM, .ghost-AM)::after, .day.blocked:is(.PM, .ghost-PM) .tag::before { content: none; }
 /* While days are being dragged over, bars don't get in the way. */
 .months:has(.day:active) .block { pointer-events: none; }
 /* One line only. The full comment is in the side panel and the bar's tooltip. */

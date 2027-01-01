@@ -20,7 +20,7 @@
   --break: light-dark(#cfe4fa, #12395a);
   --break-strong: light-dark(#96c6f5, #1d5689);
   --block: light-dark(#8764b8, #b79be0);
-  --block-tint: light-dark(#eee8f6, #3c3150);
+  --block-tint: light-dark(rgb(217 201 240 / .6), rgb(74 58 104 / .65));   /* See-through, so leave shows under a block. */
 }
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
