@@ -78,3 +78,7 @@ The scripts are plain files rather than ES modules, because browsers block modul
 
 1. On GitHub, open **Settings > Pages** and set **Source** to **GitHub Actions**.
 2. Push to `main` or `master`. The workflow in `.github/workflows/deploy.yml` publishes the page.
+
+## License
+
+The code and icons are under the [MIT License](LICENSE).
