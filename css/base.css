@@ -27,7 +27,7 @@
   --block-tint: light-dark(rgb(234 204 242 / .8), rgb(94 54 112 / .8));   /* See-through, so leave shows under a block. */
   /* The beach in the header. Its dry sand is --page, so it runs into the top bar and the page. */
   --sky: light-dark(#304b8e, #1b212c);
-  --sun: light-dark(#ffc247, #e6e3d6);
+  --board: light-dark(#ffc247, #e6e3d6);
   --sea: light-dark(#4688bd, #2a394e);
   --shallows: light-dark(#83d7ea, #405a72);
   --foam: light-dark(#ffffff, #aaccd6);
@@ -64,7 +64,7 @@ header p { flex: 1 1 260px; font-size: .9rem; color: #dfe8f3; text-wrap: pretty;
 /* The drawing is 2400 wide. Narrower screens see its middle, and wider ones scale it up.
    It tucks 1px under the top bar, so no gap shows between them. */
 .beach { display: block; width: 100%; height: max(100px, 4.17vw); margin-bottom: -1px; }
-.beach .sun { fill: var(--sun); }
+.beach .board { fill: var(--board); }
 .beach .sea { fill: var(--sea); }
 .beach .shallows { fill: var(--shallows); }
 .beach .foam, .beach .stripe { fill: var(--foam); }
