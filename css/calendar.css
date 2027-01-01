@@ -1,0 +1,91 @@
+/* Months, days, the bands and tiles that show leave, and block bars. */
+
+.months { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 40px 36px; }
+.month h2 { font-size: 1.35rem; font-weight: 700; letter-spacing: -.015em; margin: 0 0 8px 6px; }
+/* Shade means "not a working day": the Saturday and Sunday columns, and holidays. */
+.week {
+  display: grid; grid-template-columns: repeat(7, minmax(0, 1fr));
+  background: linear-gradient(to right, transparent calc(500% / 7), var(--off) 0);
+  border-radius: 12px;
+}
+.dow { font-size: .78rem; color: var(--muted); text-align: center; padding: 4px 0; }
+
+/* Each day has two layers behind its text: ::before is the band that joins up a
+   whole break, and ::after is the solid tile for the leave itself. */
+.day {
+  position: relative; isolation: isolate;
+  display: grid; grid-template-rows: 1fr 1fr;
+  height: 60px; margin: 0; padding: 6px 0;
+  border: 0; background: none; text-align: center;
+  user-select: none; -webkit-user-select: none;
+}
+button.day { cursor: pointer; touch-action: manipulation; }
+.day::before, .day::after { content: ""; position: absolute; }
+.day::before { inset: 3px 0; z-index: -2; transition: background-color .15s; }
+.day::after { inset: 6px 3px; z-index: -1; border-radius: 10px; transition: transform .12s ease-out; }
+.day > span { display: grid; place-items: center; line-height: 1; pointer-events: none; }
+.day .num { font-size: 1rem; }
+.day .tag { font-size: .72rem; font-weight: 700; }
+.day img { display: block; width: 28px; height: 28px; margin-top: -4px; }
+.day.weekend { color: var(--muted); }
+.day.holiday { color: var(--ph); }
+.day.holiday .num { font-weight: 700; font-size: .9rem; }
+
+.day:where(.holiday:not(.weekend))::before { background: var(--off); border-radius: 12px; }
+.day.preview::before { background: color-mix(in srgb, var(--break) 60%, transparent); }
+.day.in-break::before { background: var(--break); }
+.day.in-break::before, .day.preview::before { border-radius: 0; }
+.day.spot::before { background: var(--break-strong); }
+.day.run-start::before { left: 1px; border-top-left-radius: 13px; border-bottom-left-radius: 13px; }
+.day.run-end::before { right: 1px; border-top-right-radius: 13px; border-bottom-right-radius: 13px; }
+
+.day.AL::after, .day.AM::after, .day.PM::after { background: var(--al); animation: pop .18s ease-out; }
+.day.OIL::after { background: var(--oil); animation: pop .18s ease-out; }
+.day.AM::after, .day.ghost-AM::after { bottom: 50%; border-radius: 10px 10px 3px 3px; }
+.day.PM::after, .day.ghost-PM::after { top: 50%; border-radius: 3px 3px 10px 10px; }
+.day.AL, .day.AM .num, .day.PM .tag { color: var(--on-al); }
+.day.AM .tag { color: var(--al-text); }
+.day.OIL { color: var(--on-oil); }
+.day.today .num { place-self: center; padding: 4px 9px; border-radius: 99px; background: var(--ink); color: var(--page); font-weight: 700; }
+.day[class*="ghost-"]::after { background: var(--al); opacity: .24; }
+.day.ghost-OIL::after { background: var(--oil); }
+button.day:active::after { transform: scale(.92); }
+.day:focus-visible { outline-offset: -2px; border-radius: 12px; z-index: 1; }
+@keyframes pop { from { transform: scale(.72); opacity: .3; } }
+
+/* The user's own blocks: one strip of bars under each week, stacked when they overlap. */
+.blocks {
+  grid-column: 1 / -1; display: grid; grid-template-columns: subgrid;
+  grid-auto-flow: row dense; gap: 2px 0; padding-bottom: 6px;
+}
+.blocks:empty { display: none; }
+.block {
+  margin: 0; padding: 2px 3px 2px 4px; border: 0; cursor: pointer; text-align: left;
+  background: var(--block); color: var(--on-block);
+  font-size: .75rem; font-weight: 600; line-height: 1.3; scroll-margin: 120px 0 40px;
+}
+.block > span {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3;
+  overflow: hidden; overflow-wrap: anywhere; hyphens: auto;
+}
+.block.first { margin-left: 2px; border-top-left-radius: 6px; border-bottom-left-radius: 6px; }
+.block.last { margin-right: 2px; border-top-right-radius: 6px; border-bottom-right-radius: 6px; }
+.block:hover { filter: brightness(1.07); }
+.blocking .day { cursor: pointer; }
+.day.picking::after { background: var(--block); opacity: .6; }
+
+.holidays { list-style: none; margin: 8px 6px 0; padding: 0; font-size: .875rem; }
+.holidays li { display: flex; gap: 8px; padding: 1px 0; }
+.holidays b { min-width: 1.3em; color: var(--ph); }
+.holidays em { font-style: normal; color: var(--oil); font-weight: 600; white-space: nowrap; }
+
+#tip {
+  position: fixed; z-index: 6; left: 0; top: 0; pointer-events: none;
+  background: var(--ink); color: var(--page);
+  padding: 5px 11px; border-radius: 8px; font-size: .875rem; font-weight: 600; white-space: nowrap;
+}
+
+/* Smaller screens */
+@media (max-width: 620px) {
+  .months { grid-template-columns: minmax(0, 1fr); }
+}

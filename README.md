@@ -49,6 +49,31 @@ python -m http.server 8000
 
 Then open <http://localhost:8000>. You can also open `index.html` directly and choose `holidays.csv` when asked.
 
+## Where to change things
+
+There is no build step: edit a file and reload the page.
+
+| To change | Edit |
+| --- | --- |
+| Holidays, country or year | `holidays.csv` |
+| Wording and layout of the page | `index.html` |
+| Colours and shared styles | `css/base.css` |
+| Top bar styles | `css/controls.css` |
+| Calendar styles | `css/calendar.css` |
+| Side panel and block dialog styles | `css/summary.css` |
+| How the holiday file is read | `js/holidays.js` |
+| AL and OIL counting, how breaks are found, saving | `js/plan.js` |
+| How months and days are drawn | `js/calendar.js` |
+| The preview when pointing at a day | `js/preview.js` |
+| Balances, AL batches and the OIL list | `js/summary.js` |
+| Blocks | `js/blocks.js` |
+| Clicking, dragging and the keyboard | `js/input.js` |
+| Startup, and what gets redrawn after a change | `js/main.js` |
+
+`js/dom.js` and `js/dates.js` hold small helpers used by the rest. A new script needs its own `<script>` line in `index.html`, above `main.js`.
+
+The scripts are plain files rather than ES modules, because browsers block modules on a page opened straight from disk.
+
 ## Deploy
 
 1. On GitHub, open **Settings > Pages** and set **Source** to **GitHub Actions**.
