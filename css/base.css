@@ -23,8 +23,8 @@
   --ph-tint: light-dark(#ffe3d8, #472a28);
   --break: light-dark(#c6edf5, #2b3b54);
   --break-strong: light-dark(#83d7ea, #3d587f);
-  --block: light-dark(#2f8f6b, #7fd1a9);
-  --block-tint: light-dark(rgb(196 232 212 / .75), rgb(38 84 68 / .75));   /* See-through, so leave shows under a block. */
+  --block: light-dark(#9440a0, #d79bea);
+  --block-tint: light-dark(rgb(234 204 242 / .8), rgb(94 54 112 / .8));   /* See-through, so leave shows under a block. */
   /* The beach in the header. Its dry sand is --page, so it runs into the top bar and the page. */
   --sky: light-dark(#304b8e, #1b212c);
   --sun: light-dark(#ffc247, #e6e3d6);
