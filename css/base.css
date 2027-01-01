@@ -5,34 +5,39 @@
 
 :root {
   color-scheme: light dark;   /* Follows the device, unless the theme switch sets data-theme. */
-  --page: light-dark(#f0efe0, #101217);
-  --panel: light-dark(#ffffff, #1a1d24);
-  --ink: light-dark(#1b2b57, #eceae0);
-  --muted: light-dark(#55607a, #a7afba);
-  --line: light-dark(#dad8c3, #31363f);
-  --off: light-dark(#f5f4e9, #23272f);
-  --accent: light-dark(#304b8e, #aaccd6);
-  --on-accent: light-dark(#ffffff, #10202a);
-  --al: light-dark(#304b8e, #aaccd6);
-  --on-al: light-dark(#ffffff, #10202a);
-  --al-text: light-dark(#304b8e, #b9d6df);
-  --oil: light-dark(#ffc247, #f6c65b);
+  --page: light-dark(#faf3e1, #12160f);
+  --panel: light-dark(#fffdf8, #1b2117);
+  --ink: light-dark(#2a3320, #efe9d8);
+  --muted: light-dark(#626650, #adb29c);
+  --line: light-dark(#e3d9bd, #343c2b);
+  --off: light-dark(#f6eeda, #262d20);
+  --accent: light-dark(#557945, #a5cb92);
+  --on-accent: light-dark(#ffffff, #14210d);
+  --al: light-dark(#557945, #a5cb92);
+  --on-al: light-dark(#ffffff, #14210d);
+  --al-text: light-dark(#426235, #b9d9a8);
+  --oil: #ffcb3d;
   --on-oil: #3a2500;
-  --oil-text: light-dark(#8a5600, #f6c65b);
-  --ph: light-dark(#b53a20, #ffae9a);
-  --ph-tint: light-dark(#ffe3d8, #472a28);
-  --break: light-dark(#c6edf5, #2b3b54);
-  --break-strong: light-dark(#83d7ea, #3d587f);
+  --oil-text: light-dark(#855400, #ffcb3d);
+  --ph: light-dark(#a63c0e, #ffb184);
+  --ph-tint: light-dark(#fddfbd, #4a2b18);
+  --break: light-dark(#d9e9cd, #2d4227);
+  --break-strong: light-dark(#aed09c, #45673a);
   --block: light-dark(#9440a0, #d79bea);
   --block-tint: light-dark(rgb(234 204 242 / .8), rgb(94 54 112 / .8));   /* See-through, so leave shows under a block. */
-  /* The beach in the header. Its dry sand is --page, so it runs into the top bar and the page. */
-  --sky: light-dark(#304b8e, #1b212c);
-  --board: light-dark(#ffc247, #e6e3d6);
-  --sea: light-dark(#4688bd, #2a394e);
-  --shallows: light-dark(#83d7ea, #405a72);
-  --foam: light-dark(#ffffff, #aaccd6);
-  --wet-sand: light-dark(#dccfa9, #2b2925);
-  --parasol: light-dark(#e8694a, #b8604c);
+  /* The autumn mountains in the header. */
+  --sky: light-dark(#ffcb3d, #1d2a20);
+  --on-sky: light-dark(#2a3320, #f3ecd8);
+  --peak: light-dark(#f1a344, #6b4a2b);
+  --peak-shade: light-dark(#dd8730, #573a22);
+  --snow: light-dark(#fff6dd, #cfc4a8);
+  --hill: light-dark(#5d9253, #34532f);
+  --meadow: light-dark(#557945, #24381f);
+  --pine: light-dark(#3c5c33, #1a2b17);
+  --leaf-gold: light-dark(#ffcb3d, #c2952f);
+  --leaf-amber: light-dark(#f1a344, #a86c2b);
+  --leaf-rust: light-dark(#c9562a, #8a3f22);
+  --trunk: light-dark(#5f4326, #3a2a1a);
 }
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
@@ -57,22 +62,23 @@ button, input { font: inherit; color: inherit; }
   clip-path: inset(50%); white-space: nowrap;
 }
 
-header { background: var(--sky); color: #fff; }
+header { background: var(--sky); color: var(--on-sky); }
 header .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; padding-top: 20px; }
 h1 { font-size: 1.9rem; line-height: 1.15; text-wrap: balance; }
-header p { flex: 1 1 260px; font-size: .9rem; color: #dfe8f3; text-wrap: pretty; }
+header p { flex: 1 1 260px; font-size: .9rem; text-wrap: pretty; }
 /* The drawing is 2400 wide. Narrower screens see its middle, and wider ones scale it up.
    It tucks 1px under the top bar, so no gap shows between them. */
-.beach { display: block; width: 100%; height: max(100px, 4.17vw); margin-bottom: -1px; }
-.beach .board { fill: var(--board); }
-.beach .sea { fill: var(--sea); }
-.beach .shallows { fill: var(--shallows); }
-.beach .foam, .beach .stripe { fill: var(--foam); }
-.beach .wet-sand { fill: var(--wet-sand); }
-.beach .dry-sand { fill: var(--page); }
-.beach .canopy, .beach .towel { fill: var(--parasol); }
-.beach :is(.crests, .pole, .lines) { fill: none; stroke: var(--foam); stroke-width: 2; stroke-linecap: round; }
-.beach .pole { stroke: light-dark(#8a6a45, #a08d73); stroke-width: 3; }
+.mountains { display: block; width: 100%; height: max(120px, 5vw); margin-bottom: -1px; }
+.mountains .far { fill: var(--peak); }
+.mountains .far-shade { fill: var(--peak-shade); }
+.mountains .snow { fill: var(--snow); }
+.mountains .mid { fill: var(--hill); }
+.mountains .near { fill: var(--meadow); }
+.mountains .pine { fill: var(--pine); }
+.mountains .gold { fill: var(--leaf-gold); }
+.mountains .amber { fill: var(--leaf-amber); }
+.mountains .rust { fill: var(--leaf-rust); }
+.mountains .trunks { fill: none; stroke: var(--trunk); stroke-width: 2; }
 
 /* Page layout */
 main { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 20px; padding-block: 20px 48px; align-items: start; }
@@ -87,15 +93,15 @@ main { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 20px; pa
 /* The theme switch */
 .segments {
   display: flex; margin: 0; padding: 0; overflow: hidden;
-  border: 1px solid rgb(255 255 255 / .4); border-radius: 8px;
+  border: 1px solid color-mix(in srgb, currentColor 45%, transparent); border-radius: 8px;
 }
 .segments label { position: relative; cursor: pointer; }
-.segments label + label { border-left: 1px solid rgb(255 255 255 / .4); }
+.segments label + label { border-left: 1px solid color-mix(in srgb, currentColor 45%, transparent); }
 .segments input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
 .segments span { display: grid; place-items: center; min-height: 36px; padding: 0 13px; font-size: .875rem; }
-.segments label:hover span { background: rgb(255 255 255 / .15); }
-.segments input:checked + span { background: #f0efe0; color: #1b2b57; font-weight: 600; }
-.segments:has(:focus-visible) { outline: 3px solid #fff; outline-offset: 2px; }
+.segments label:hover span { background: color-mix(in srgb, currentColor 12%, transparent); }
+.segments input:checked + span { background: var(--on-sky); color: var(--sky); font-weight: 600; }
+.segments:has(:focus-visible) { outline: 3px solid var(--on-sky); outline-offset: 2px; }
 
 #setup { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 20px; margin-block: 24px; }
 #setup p { max-width: 70ch; margin-bottom: 14px; white-space: pre-line; }
