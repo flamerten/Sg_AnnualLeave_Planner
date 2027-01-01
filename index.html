@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en-SG">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Annual Leave Planner</title>
+<meta name="description" content="Plan your annual leave around public holidays, with half days and off-in-lieu.">
+<style>
+  /* Colours follow the Singapore tear-off calendar: red holidays, blue and green days. */
+  :root {
+    color-scheme: light dark;
+    --page: #eef1f5;
+    --sheet: #ffffff;
+    --ink: #17202e;
+    --muted: #566176;
+    --line: #d3d9e3;
+    --al: #1f4fbf;
+    --on-al: #ffffff;
+    --al-text: #1f4fbf;
+    --oil: #146c43;
+    --on-oil: #ffffff;
+    --ph: #c2202c;
+    --ph-tint: #fbe6e7;
+    --break: #dde6fa;
+    --hover: #e9edf4;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --page: #10151e;
+      --sheet: #19202c;
+      --ink: #e7ebf2;
+      --muted: #a0abbe;
+      --line: #313b4c;
+      --al: #7ea2ff;
+      --on-al: #0c1630;
+      --al-text: #9db8ff;
+      --oil: #62c794;
+      --on-oil: #06200f;
+      --ph: #ff8c91;
+      --ph-tint: #40222a;
+      --break: #243356;
+      --hover: #283244;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--page);
+    color: var(--ink);
+    font: 16px/1.5 "Segoe UI", system-ui, -apple-system, "Helvetica Neue", sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+  h1, h2, h3, p { margin: 0; }
+  a { color: var(--al-text); }
+  button, input { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--al-text); outline-offset: 2px; }
+  .wrap { max-width: 1400px; margin: 0 auto; padding: 0 24px; }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip-path: inset(50%); white-space: nowrap;
+  }
+
+  header { padding: 32px 0 20px; }
+  h1 { font-size: clamp(1.6rem, 3.4vw, 2.3rem); line-height: 1.15; letter-spacing: -.02em; text-wrap: balance; }
+  header p { margin-top: 8px; color: var(--muted); max-width: 64ch; }
+
+  /* Controls */
+  .bar {
+    position: sticky; top: 0; z-index: 5;
+    background: var(--sheet);
+    border-block: 1px solid var(--line);
+  }
+  .bar .wrap {
+    display: flex; flex-wrap: wrap; align-items: center;
+    gap: 12px 32px; padding-block: 12px;
+  }
+  .numbers { display: flex; align-items: center; gap: 24px; }
+  .entitlement { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+  .entitlement input {
+    width: 84px; height: 44px; padding: 0 10px;
+    border: 1px solid var(--muted); border-radius: 6px;
+    background: var(--page); font-size: 1.15rem; font-weight: 600;
+  }
+  .stat { line-height: 1.2; white-space: nowrap; }
+  .stat b { display: block; font-size: 1.3rem; }
+  .stat span { font-size: .85rem; color: var(--muted); }
+  .stat.over b, .stat.over span { color: var(--ph); }
+
+  .tools { display: flex; gap: 6px; border: 0; margin: 0; padding: 0; min-width: 0; }
+  .tools label { position: relative; cursor: pointer; }
+  .tools input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+  .tools label > span {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 44px; padding: 0 14px;
+    border: 1px solid var(--line); border-radius: 6px; white-space: nowrap;
+  }
+  .tools label:hover > span { background: var(--hover); }
+  .tools input:checked + span { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); font-weight: 600; }
+  .tools input:focus-visible + span { outline: 3px solid var(--al-text); outline-offset: 2px; }
+  .swatch { width: 16px; height: 18px; border: 1px solid var(--muted); border-radius: 3px; flex: none; }
+  .swatch.AL { background: var(--al); }
+  .swatch.AM { background: linear-gradient(var(--al) 50%, transparent 50%); }
+  .swatch.PM { background: linear-gradient(transparent 50%, var(--al) 50%); }
+  .swatch.OIL { background: var(--oil); }
+
+  #setup { background: var(--sheet); border-radius: 8px; padding: 18px; margin-bottom: 24px; }
+  #setup p { max-width: 70ch; margin-bottom: 14px; white-space: pre-line; }
+  #setup label { font-weight: 600; }
+  #setup input { display: block; margin-top: 6px; max-width: 100%; font-weight: 400; }
+
+  /* Calendar */
+  main { display: grid; grid-template-columns: minmax(0, 1fr) 370px; gap: 24px; padding-block: 24px 48px; align-items: start; }
+  .months { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 16px; }
+  .month { background: var(--sheet); border-radius: 8px; padding: 14px; }
+  .month h2 { font-size: 1.1rem; margin-bottom: 8px; }
+  .week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); row-gap: 4px; }
+  .dow { font-size: .75rem; color: var(--muted); text-align: center; padding-bottom: 2px; }
+  .day {
+    display: grid; grid-template-rows: 1fr 1fr;
+    height: 46px; margin: 0 1px; padding: 0;
+    border: 0; border-radius: 5px; overflow: hidden;
+    background: transparent; text-align: center;
+    user-select: none; -webkit-user-select: none;
+  }
+  button.day { cursor: pointer; touch-action: manipulation; }
+  button.day:hover { background: var(--hover); }
+  .day > span { display: grid; place-items: center; line-height: 1; }
+  .day .num { font-size: .95rem; }
+  .day .tag { font-size: .7rem; font-weight: 700; }
+  .day.weekend { color: var(--muted); }
+  .day.in-break { background: var(--break); margin: 0; border-radius: 0; }
+  .day.holiday { background: var(--ph-tint); color: var(--ph); font-weight: 700; }
+  .day.AL, .day.AL:hover { background: var(--al); color: var(--on-al); }
+  .day.OIL, .day.OIL:hover { background: var(--oil); color: var(--on-oil); }
+  .day.AM .num, .day.PM .tag { background: var(--al); color: var(--on-al); }
+  .day.AM .tag { color: var(--al-text); }
+  .day.today .num { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+  .day:focus-visible { outline-offset: 0; position: relative; z-index: 1; }
+  .holidays { list-style: none; margin: 10px 0 0; padding: 8px 0 0; border-top: 1px solid var(--line); font-size: .85rem; }
+  .holidays b { display: inline-block; min-width: 1.6em; color: var(--ph); }
+  .holidays em { font-style: normal; color: var(--oil); font-weight: 600; }
+
+  /* Summary */
+  aside {
+    position: sticky; top: 92px;
+    max-height: calc(100vh - 108px); overflow-y: auto;
+    background: var(--sheet); border-radius: 8px; padding: 18px;
+  }
+  aside h2 { font-size: 1.1rem; }
+  aside section + section { margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--line); }
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+  th { text-align: left; font-size: .85rem; font-weight: 600; color: var(--muted); padding: 4px 0; }
+  td { padding: 10px 8px 0 0; vertical-align: top; font-weight: 600; }
+  th:last-child, td.n { text-align: right; padding-right: 0; }
+  tbody tr:first-child { border-top: 1px solid var(--line); }
+  td.break { padding: 0 0 10px; font-weight: 400; font-size: .875rem; color: var(--muted); }
+  tfoot td { border-top: 2px solid var(--ink); padding-top: 8px; }
+  .empty { margin-top: 8px; color: var(--muted); }
+  .plain { margin: 8px 0 0; padding: 0; list-style: none; font-size: .925rem; }
+  .plain li { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; }
+  .plain li span:last-child { color: var(--muted); text-align: right; }
+  #reset {
+    margin-top: 24px; width: 100%; min-height: 44px; cursor: pointer;
+    background: transparent; border: 1px solid var(--muted); border-radius: 6px;
+  }
+  #reset:hover { background: var(--hover); }
+
+  #message {
+    position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 10;
+    width: max-content; max-width: calc(100vw - 32px);
+    background: var(--ink); color: var(--page); padding: 10px 16px; border-radius: 6px;
+  }
+  #message:empty { display: none; }
+  footer { color: var(--muted); font-size: .875rem; padding-bottom: 72px; }
+  footer p { max-width: 80ch; }
+  footer p + p { margin-top: 6px; }
+
+  @media (max-width: 960px) {
+    main { grid-template-columns: minmax(0, 1fr); }
+    aside { position: static; max-height: none; }
+  }
+  @media (max-width: 620px) {
+    .wrap { padding-inline: 16px; }
+    header { padding-top: 24px; }
+    .bar .wrap { gap: 8px; padding-block: 8px; }
+    .numbers { width: 100%; justify-content: space-between; gap: 12px; }
+    .entitlement input { width: 72px; }
+    .tools { width: 100%; gap: 4px; }
+    .tools label { flex: 1 1 auto; }
+    .tools label > span { padding: 0 4px; font-size: .85rem; }
+    .tools .swatch { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1 id="title">Annual Leave Planner</h1>
+    <p>Enter your leave, choose a leave type, then click working days to mark them. With a mouse you can drag across several days. Click a marked day again to clear it.</p>
+  </header>
+  <section id="setup" hidden>
+    <p id="setup-text" role="alert"></p>
+    <label>Choose a holiday file <input type="file" id="setup-file" accept=".csv,.txt"></label>
+  </section>
+</div>
+
+<div id="app" hidden>
+<div class="bar">
+  <div class="wrap">
+    <div class="numbers">
+      <label class="entitlement">My AL days
+        <input id="entitlement" type="number" min="0" max="365" step="0.5" inputmode="decimal" placeholder="0">
+      </label>
+      <div class="stat" id="al-stat"><b></b><span></span></div>
+      <div class="stat" id="oil-stat"><b></b><span></span></div>
+    </div>
+    <fieldset class="tools" id="tools">
+      <legend class="sr-only">Leave type to mark</legend>
+      <label><input type="radio" name="tool" value="AL" checked><span><i class="swatch AL"></i>Full day</span></label>
+      <label><input type="radio" name="tool" value="AM"><span><i class="swatch AM"></i>Morning</span></label>
+      <label><input type="radio" name="tool" value="PM"><span><i class="swatch PM"></i>Afternoon</span></label>
+      <label id="oil-tool"><input type="radio" name="tool" value="OIL"><span><i class="swatch OIL"></i>OIL</span></label>
+      <label><input type="radio" name="tool" value="CLEAR"><span>Clear</span></label>
+    </fieldset>
+  </div>
+</div>
+
+<div class="wrap">
+  <main>
+    <div class="months" id="months"></div>
+    <aside aria-label="Leave summary">
+      <section>
+        <h2>AL batches</h2>
+        <div id="batches"></div>
+      </section>
+      <section id="oil-section">
+        <h2>Off-in-lieu (OIL)</h2>
+        <ul class="plain" id="oil-list"></ul>
+      </section>
+      <button id="reset" type="button">Clear all marked days</button>
+    </aside>
+  </main>
+  <footer>
+    <p><span id="source"></span> This planner assumes a Monday to Friday work week.</p>
+    <p>Your plan is saved only in this browser. Check with your employer when OIL can be taken and whether it expires.</p>
+  </footer>
+</div>
+</div>
+<div id="message" role="status"></div>
+
+<script>
+'use strict';
+
+/* ---------- Data ---------- */
+// Everything below is filled in from this file by useHolidays().
+const HOLIDAY_FILE = 'holidays.csv';
+let HOLIDAYS = {};       // { '2027-01-01': "New Year's Day", ... }
+let OIL_HOLIDAYS = [];   // Dates of the holidays that earn an OIL day
+let COUNTRY, YEAR, FIRST, LAST, TIMELINE_END, STORE;
+const TYPES = ['AL', 'AM', 'PM', 'OIL'];
+const COST = { AL: 1, AM: 0.5, PM: 0.5, OIL: 0 };
+
+/* ---------- Dates (ISO strings, handled in UTC) ---------- */
+const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
+  'August', 'September', 'October', 'November', 'December'];
+const toDate = iso => new Date(iso + 'T00:00:00Z');
+const addDays = (iso, n) => {
+  const d = toDate(iso);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+};
+const dow = iso => toDate(iso).getUTCDay();
+const isWeekend = iso => dow(iso) === 0 || dow(iso) === 6;
+const isWorkday = iso => iso >= FIRST && iso <= LAST && !isWeekend(iso) && !HOLIDAYS[iso];
+const label = iso => {
+  const d = toDate(iso);
+  const year = d.getUTCFullYear() === YEAR ? '' : ' ' + d.getUTCFullYear();
+  return `${DOW[d.getUTCDay()]} ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()].slice(0, 3)}${year}`;
+};
+const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+/* ---------- Holiday file ---------- */
+// Format: "# Label: value" lines, then a "date,name,oil" header, then one holiday per line.
+function parseHolidays(text) {
+  const info = {};
+  const names = {};
+  const oil = [];
+  const problems = [];
+  let sawHeader = false;
+
+  text.replace(/^\uFEFF/, '').split(/\r\n|\n|\r/).forEach((raw, i) => {
+    const line = raw.trim();
+    // Spreadsheet apps may quote these lines or pad them with commas.
+    const note = line.match(/^"?#\s*([^:]+):\s*(.*?)[",\s]*$/);
+    if (note) { info[note[1].trim().toLowerCase()] = note[2]; return; }
+    if (/^"?#/.test(line) || /^,*$/.test(line)) return;
+
+    const fields = [...line.matchAll(/(?:^|,)(?:"((?:[^"]|"")*)"|([^,]*))/g)]
+      .map(m => (m[1] !== undefined ? m[1].replace(/""/g, '"') : m[2]).trim());
+    const [date, name, earnsOIL = ''] = fields;
+    if (!sawHeader) {
+      sawHeader = true;
+      if (fields.slice(0, 3).join().toLowerCase() === 'date,name,oil') return;
+      problems.push(`Line ${i + 1}: the column names should be date,name,oil.`);
+      return;
+    }
+    const bad = why => problems.push(`Line ${i + 1}: ${why}`);
+    const isDate = /^\d{4}-\d{2}-\d{2}$/.test(date) && !isNaN(toDate(date)) && addDays(date, 0) === date;
+    if (!isDate) bad(`"${date}" is not a date like 2027-01-31.`);
+    else if (!name) bad('the holiday has no name.');
+    else if (names[date]) bad(`${date} is listed twice.`);
+    else if (!/^(yes|no|)$/i.test(earnsOIL)) bad(`oil should be yes or no, not "${earnsOIL}".`);
+    else {
+      names[date] = name;
+      if (/^yes$/i.test(earnsOIL)) oil.push(date);
+    }
+  });
+
+  const years = new Set(Object.keys(names).map(date => date.slice(0, 4)));
+  if (!info.country) problems.push('Add a line such as "# Country: Singapore" at the top.');
+  if (years.size > 1) problems.push(`All dates must be in one year, but the file has ${[...years].sort().join(' and ')}.`);
+  if (!years.size && !problems.length) problems.push('The file lists no holidays.');
+  if (problems.length) throw new Error(problems.join('\n'));
+  return { info, names, oil: oil.sort(), year: Number([...years][0]) };
+}
+
+function useHolidays({ info, names, oil, year }) {
+  HOLIDAYS = names;
+  OIL_HOLIDAYS = oil;
+  COUNTRY = info.country;
+  YEAR = year;
+  FIRST = `${year}-01-01`;
+  LAST = `${year}-12-31`;
+  // A break at the end of December runs on through a weekend that follows it.
+  TIMELINE_END = LAST;
+  while (isWeekend(addDays(TIMELINE_END, 1))) TIMELINE_END = addDays(TIMELINE_END, 1);
+  STORE = `al-planner-${COUNTRY.toLowerCase().replace(/\s+/g, '-')}-${year}`;
+
+  document.title = $('title').textContent = `${COUNTRY} Annual Leave Planner ${year}`;
+  const source = $('source');
+  source.textContent = 'Public holidays are from ';
+  if (/^https?:\/\//i.test(info.source || '')) {
+    const link = el('a', '', new URL(info.source).hostname);
+    link.href = info.source;
+    source.append(link);
+  } else {
+    source.append(info.source || 'an unnamed source');
+  }
+  if (info.retrieved) source.append(`, retrieved ${info.retrieved}`);
+  if (info['source last updated']) source.append(` (source last updated ${info['source last updated']})`);
+  source.append('.');
+}
+
+/* ---------- Plan logic ---------- */
+const countAL = plan => Object.values(plan).reduce((sum, type) => sum + COST[type], 0);
+const countOIL = plan => Object.values(plan).filter(type => type === 'OIL').length;
+
+// Walks the year in half days. A break is an unbroken run of time off, so weekends,
+// holidays and OIL join AL days together, and any worked half day splits them.
+function findBreaks(plan) {
+  const breaks = [];
+  let run = null;
+  for (let iso = FIRST; iso <= TIMELINE_END; iso = addDays(iso, 1)) {
+    for (const half of ['AM', 'PM']) {
+      const type = plan[iso];
+      const isAL = type === 'AL' || type === half;
+      const isOff = isAL || type === 'OIL' || !isWorkday(iso);
+      if (!isOff) { run = null; continue; }
+      if (!run) {
+        run = { start: iso, startHalf: half, al: 0, oil: 0, days: 0 };
+        breaks.push(run);
+      }
+      run.end = iso;
+      run.endHalf = half;
+      run.days += 0.5;
+      if (isAL) {
+        run.al += 0.5;
+        run.alStart = run.alStart || iso;
+        run.alEnd = iso;
+      }
+      if (type === 'OIL') run.oil += 0.5;
+    }
+  }
+  return breaks.filter(b => b.al || b.oil);
+}
+
+/* ---------- State ---------- */
+let state = { entitlement: null, plan: {} };
+
+function cleanEntitlement(value) {
+  const n = parseFloat(value);
+  return Number.isFinite(n) ? Math.min(365, Math.max(0, Math.round(n * 2) / 2)) : null;
+}
+function load() {
+  try {
+    // The first version of this page saved Singapore 2027 plans under another name.
+    const old = STORE === 'al-planner-singapore-2027' ? localStorage.getItem('sg-al-planner-2027') : null;
+    const saved = JSON.parse(localStorage.getItem(STORE) ?? old) || {};
+    state.entitlement = cleanEntitlement(saved.entitlement);
+    for (const [iso, type] of Object.entries(saved.plan || {})) {
+      if (isWorkday(iso) && TYPES.includes(type)) state.plan[iso] = type;
+    }
+  } catch { /* Nothing saved, or storage is unavailable: start fresh. */ }
+}
+function save() {
+  try { localStorage.setItem(STORE, JSON.stringify(state)); } catch { /* Still works for this visit. */ }
+}
+
+/* ---------- Calendar ---------- */
+const $ = id => document.getElementById(id);
+const cells = new Map();
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function buildCalendar() {
+  const now = new Date();
+  const today = [now.getFullYear(), now.getMonth() + 1, now.getDate()]
+    .map(n => String(n).padStart(2, '0')).join('-');
+
+  MONTHS.forEach((name, m) => {
+    const month = el('section', 'month');
+    month.append(el('h2', '', name));
+    const grid = el('div', 'week');
+    ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].forEach(d => grid.append(el('div', 'dow', d)));
+    const holidays = el('ul', 'holidays');
+
+    const prefix = `${YEAR}-${String(m + 1).padStart(2, '0')}-`;
+    for (let iso = prefix + '01'; iso.startsWith(prefix); iso = addDays(iso, 1)) {
+      const number = Number(iso.slice(8));
+      const cell = el(isWorkday(iso) ? 'button' : 'div', 'day');
+      if (isWorkday(iso)) { cell.type = 'button'; cell.tabIndex = -1; }
+      cell.dataset.date = iso;
+      cell.append(el('span', 'num', number), el('span', 'tag'));
+      if (number === 1) cell.style.gridColumnStart = (dow(iso) + 6) % 7 + 1;
+      if (iso === today) { cell.classList.add('today'); cell.setAttribute('aria-current', 'date'); }
+      if (isWeekend(iso)) cell.classList.add('weekend');
+      if (HOLIDAYS[iso]) {
+        cell.classList.add('holiday');
+        cell.title = HOLIDAYS[iso];
+        const item = el('li');
+        item.append(el('b', '', number), ' ' + HOLIDAYS[iso]);
+        if (OIL_HOLIDAYS.includes(iso)) item.append(' ', el('em', '', '+1 OIL'));
+        holidays.append(item);
+      }
+      cells.set(iso, cell);
+      grid.append(cell);
+    }
+    month.append(grid);
+    if (holidays.children.length) month.append(holidays);
+    $('months').append(month);
+  });
+  const first = [...cells.keys()].find(isWorkday);
+  cells.get(first).tabIndex = 0;
+}
+
+/* ---------- Rendering ---------- */
+const TYPE_NAMES = { AL: 'annual leave', AM: 'annual leave, morning', PM: 'annual leave, afternoon', OIL: 'off-in-lieu' };
+
+function setStat(id, value, caption, over) {
+  const node = $(id);
+  node.firstElementChild.textContent = value;
+  node.lastElementChild.textContent = caption;
+  node.classList.toggle('over', over);
+}
+
+function alDate(iso) {
+  const type = state.plan[iso];
+  return label(iso) + (type === 'AM' || type === 'PM' ? ' ' + type : '');
+}
+
+function render() {
+  const breaks = findBreaks(state.plan);
+  const inBreak = iso => breaks.some(b => iso >= b.start && iso <= b.end);
+
+  for (const [iso, cell] of cells) {
+    const type = state.plan[iso];
+    TYPES.forEach(t => cell.classList.toggle(t, t === type));
+    cell.classList.toggle('in-break', !isWorkday(iso) && inBreak(iso));
+    cell.lastElementChild.textContent = type || '';
+    if (isWorkday(iso)) {
+      cell.setAttribute('aria-label', label(iso) + (type ? ', ' + TYPE_NAMES[type] : ''));
+    }
+  }
+
+  const used = countAL(state.plan);
+  const oilUsed = countOIL(state.plan);
+  if (state.entitlement === null) {
+    setStat('al-stat', used, 'AL marked', false);
+  } else {
+    const left = state.entitlement - used;
+    setStat('al-stat', Math.abs(left), left < 0 ? 'AL over limit' : 'AL left', left < 0);
+  }
+  // The pool can shrink below what is marked if the holiday file is edited later.
+  const oilLeft = OIL_HOLIDAYS.length - oilUsed;
+  if (oilLeft < 0) setStat('oil-stat', -oilLeft, 'OIL over limit', true);
+  else setStat('oil-stat', `${oilLeft} of ${OIL_HOLIDAYS.length}`, 'OIL left', false);
+  const noOIL = !OIL_HOLIDAYS.length && !oilUsed;
+  ['oil-stat', 'oil-tool', 'oil-section'].forEach(id => { $(id).hidden = noOIL; });
+
+  renderBatches(breaks.filter(b => b.al), used);
+  renderOIL();
+}
+
+function renderBatches(batches, used) {
+  const box = $('batches');
+  if (!batches.length) {
+    box.replaceChildren(el('p', 'empty', 'No AL marked yet. Click a working day to start your first batch.'));
+    return;
+  }
+  const table = el('table');
+  const head = table.createTHead().insertRow();
+  ['Start', 'End', 'AL days'].forEach(text => {
+    const th = el('th', '', text);
+    th.scope = 'col';
+    head.append(th);
+  });
+  for (const b of batches) {
+    const body = table.createTBody();
+    const row = body.insertRow();
+    row.append(el('td', '', alDate(b.alStart)), el('td', '', alDate(b.alEnd)), el('td', 'n', b.al));
+    const from = label(b.start) + (b.startHalf === 'PM' ? ' PM' : '');
+    const to = label(b.end) + (b.endHalf === 'AM' ? ' AM' : '');
+    const span = from === to || (b.start === b.end) ? alDate(b.start) : `${from} to ${to}`;
+    const detail = el('td', 'break',
+      `Full break: ${span}, ${plural(b.days, 'day')} off${b.oil ? `, including ${b.oil} OIL` : ''}`);
+    detail.colSpan = 3;
+    body.insertRow().append(detail);
+  }
+  const total = table.createTFoot().insertRow();
+  const name = el('td', '', `Total, ${batches.length} ${batches.length === 1 ? 'batch' : 'batches'}`);
+  name.colSpan = 2;
+  total.append(name, el('td', 'n', state.entitlement === null ? used : `${used} of ${state.entitlement}`));
+  box.replaceChildren(table);
+}
+
+// OIL days are interchangeable, so marked days are simply listed in order.
+function renderOIL() {
+  const placed = Object.keys(state.plan).filter(iso => state.plan[iso] === 'OIL').sort();
+  const row = (left, right) => {
+    const li = el('li');
+    li.append(el('span', '', left), el('span', '', right));
+    return li;
+  };
+  $('oil-list').replaceChildren(
+    ...OIL_HOLIDAYS.map(iso => row(label(iso), HOLIDAYS[iso])),
+    row('Marked on', placed.length ? placed.map(label).join(', ') : 'None yet')
+  );
+}
+
+let messageTimer;
+function say(text) {
+  $('message').textContent = text;
+  clearTimeout(messageTimer);
+  messageTimer = setTimeout(() => { $('message').textContent = ''; }, 4500);
+}
+
+/* ---------- Interaction ---------- */
+const currentTool = () => document.querySelector('input[name="tool"]:checked').value;
+const actionFor = iso => (state.plan[iso] === currentTool() ? 'CLEAR' : currentTool());
+
+function mark(iso, action) {
+  if ((state.plan[iso] || 'CLEAR') === action) return;
+  if (action === 'OIL' && countOIL(state.plan) >= OIL_HOLIDAYS.length) {
+    say(`All ${OIL_HOLIDAYS.length} OIL days are marked. Clear one to move it.`);
+    return;
+  }
+  const before = countAL(state.plan);
+  if (action === 'CLEAR') delete state.plan[iso];
+  else state.plan[iso] = action;
+  const after = countAL(state.plan);
+  if (state.entitlement !== null && after > before && after > state.entitlement) {
+    say(`You are ${plural(after - state.entitlement, 'day')} over your AL.`);
+  }
+  save();
+  render();
+}
+
+function focusDay(iso) {
+  document.querySelectorAll('.day[tabindex="0"]').forEach(c => { c.tabIndex = -1; });
+  cells.get(iso).tabIndex = 0;
+  cells.get(iso).focus();
+}
+
+const workdayAt = target => {
+  const cell = target.closest('button.day');
+  return cell ? cell.dataset.date : null;
+};
+
+function wireUp() {
+  const calendar = $('months');
+  let drag = null;
+  let pointer = '';
+
+  // Mouse: mark on press so a drag can continue across days.
+  // Touch and keyboard: mark on click, so swiping still scrolls the page.
+  calendar.addEventListener('pointerdown', e => {
+    pointer = e.pointerType;
+    const iso = workdayAt(e.target);
+    if (!iso || pointer !== 'mouse' || e.button !== 0) return;
+    drag = actionFor(iso);
+    mark(iso, drag);
+  });
+  calendar.addEventListener('pointerover', e => {
+    if (drag && !(e.buttons & 1)) drag = null;
+    const iso = drag && workdayAt(e.target);
+    if (iso) mark(iso, drag);
+  });
+  window.addEventListener('pointerup', () => { drag = null; });
+  window.addEventListener('pointercancel', () => { drag = null; });
+  calendar.addEventListener('click', e => {
+    const iso = workdayAt(e.target);
+    if (iso && (e.detail === 0 || pointer !== 'mouse')) mark(iso, actionFor(iso));
+    if (iso) focusDay(iso);
+  });
+  calendar.addEventListener('keydown', e => {
+    const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
+    let iso = workdayAt(e.target);
+    if (!step || !iso) return;
+    e.preventDefault();
+    do { iso = addDays(iso, step); } while (cells.has(iso) && !isWorkday(iso));
+    if (cells.has(iso)) focusDay(iso);
+  });
+
+  const input = $('entitlement');
+  input.value = state.entitlement ?? '';
+  input.addEventListener('input', () => {
+    state.entitlement = cleanEntitlement(input.value);
+    save();
+    render();
+  });
+  input.addEventListener('change', () => { input.value = state.entitlement ?? ''; });
+
+  $('reset').addEventListener('click', () => {
+    if (!Object.keys(state.plan).length) return say('No days are marked.');
+    if (!confirm('Clear all marked AL and OIL days?')) return;
+    state.plan = {};
+    save();
+    render();
+  });
+}
+
+/* ---------- Start ---------- */
+function start(text) {
+  try {
+    useHolidays(parseHolidays(text));
+  } catch (error) {
+    askForFile(`The holiday file needs fixing:\n${error.message}`);
+    return;
+  }
+  load();
+  buildCalendar();
+  wireUp();
+  render();
+  $('setup').hidden = true;
+  $('app').hidden = false;
+}
+
+function askForFile(text) {
+  $('setup').hidden = false;
+  $('setup-text').textContent = text;
+}
+
+$('setup-file').addEventListener('change', async e => {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (file) start(await file.text());
+});
+
+(async () => {
+  let text;
+  try {
+    const response = await fetch(HOLIDAY_FILE, { cache: 'no-cache' });
+    if (!response.ok) throw new Error(response.status);
+    text = await response.text();
+  } catch {
+    askForFile(location.protocol === 'file:'
+      ? `Browsers don't let a page opened straight from disk read other files. Choose ${HOLIDAY_FILE} from this page's folder to continue.`
+      : `${HOLIDAY_FILE} could not be loaded. Reload the page, or choose a holiday file to continue.`);
+    return;
+  }
+  start(text);
+})();
+</script>
+</body>
+</html>
